@@ -1,0 +1,38 @@
+.individual-heading {
+  font-size: 48px;
+}
+
+.left-card {
+  background: linear-gradient(to bottom right, #48B0E4, #4B84B3, #7E3778);
+  max-width: 450px;
+  min-height: 350px;
+}
+
+.left-card h4 {
+  font-size: 1.5rem;
+}
+
+.left-card p {
+  font-size: 0.9rem;
+}
+
+.left-card ul li {
+  font-size: 0.95rem;
+}
+
+/* .slider-card img {
+    max-width: 400px;
+    height: auto;
+    border-radius: 1rem;
+  } */
+
+.slider-card span {
+  background: rgba(0, 0, 0, 0.5);
+  border-top-left-radius: 12px;
+}
+
+@media (max-width:1055px) {
+  .individual-heading {
+    font-size: 30px;
+  }
+}

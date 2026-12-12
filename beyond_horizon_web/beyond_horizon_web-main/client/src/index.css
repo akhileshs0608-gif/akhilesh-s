@@ -1,0 +1,55 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap');
+
+
+.poppins-regular {
+    font-family: "Poppins", sans-serif;
+    font-weight: 400;
+    font-style: normal;
+}
+
+body {
+    font-family: Poppins;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5 {
+    font-family: Poppins;
+}
+
+.border-bg-bh {
+    background: linear-gradient(90deg, #0A4E92 0%, #48AFE3 50%, #EE3238 100%)
+}
+
+.gradient-bg-bh {
+    background: linear-gradient(90deg, #48AFE3 0%, #0A4E92 50%, #EE3238 100%);
+}
+.Admin-content {
+  width: 100%;
+}
+
+.table {
+  width: 100% !important;
+  table-layout: auto;
+}
+
+.patient-dashboard-button {
+    background: linear-gradient(180deg, #041536 0%, #112D63 48.56%, #1A4392 100%);
+    color: white;
+    box-shadow: 5px 0px 10px rgba(0, 0, 0, 0.3);
+}
+
+.border-radius-PD {
+    border-top-left-radius: 20px;
+    border-top-right-radius: 20px;
+    font-weight: 500;
+}
+
+@media (max-width: 720px) {
+    .border-radius-PD {
+        border-radius: 20px;
+    }
+}
+

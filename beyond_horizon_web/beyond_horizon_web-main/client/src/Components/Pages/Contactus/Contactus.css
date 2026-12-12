@@ -1,0 +1,90 @@
+.bg-img {
+  display: flex;
+  justify-content: center;
+  height: 100%;
+  background-position: center;
+  background-image: url('../../../../public/assets/images/contactusbg.svg');
+  padding-top: 50px;
+  padding-bottom: 50px;
+  background-size: cover;
+
+}
+
+.bdr {
+  background-image: linear-gradient(to bottom, #48B0E4, #0C4E91);
+  padding: 2px;
+  width: 90%;
+  max-width: 400px;
+  border-radius: 5px;
+  margin-top: 70px;
+}
+
+.form {
+  background-color: white;
+  border-radius: 5px;
+  padding: 20px;
+  width: 100%;
+}
+
+.input-field {
+  width: 100%;
+  border-bottom: 1px solid #ccc;
+  outline: none;
+  padding: 0.5rem 0;
+  font-size: 1rem;
+  margin-bottom: 1rem;
+}
+
+.textarea {
+  resize: none;
+}
+
+.form-actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding-top: 1rem;
+}
+
+.file-input {
+  display: none;
+  color: black;
+}
+
+.upload-label {
+  background-color: #0000000D;
+  border-radius: 5px;
+  padding: 3px;
+  color: black;
+  width: 50%;
+  display: flex;
+  justify-content: center;
+  font-weight: 600;
+  font-size: 0.975rem;
+  gap: 0.5rem;
+  align-items: center;
+  cursor: pointer;
+}
+
+.submit-button {
+  background: radial-gradient(127.89% 127.89% at -1.78% -13.33%, #48B0E4 0%, #0C4E91 59.56%, #EE3239 100%)
+    /* warning: gradient uses a rotation that is not supported by CSS and may not behave as expected */
+  ;
+  color: white;
+  padding: 0.5rem 1rem;
+  border-radius: 10px;
+  font-size: 0.975rem;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  border: none;
+  cursor: pointer;
+  width: 50%;
+  display: flex;
+  justify-content: center;
+}
+
+.arrow {
+  color: white;
+}

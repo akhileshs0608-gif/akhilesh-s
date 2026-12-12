@@ -1,0 +1,39 @@
+/*Section 1 */
+
+.content-view {
+    padding: 75px 100px;
+}
+
+.aboutus-text-gradient {
+    background: linear-gradient(to right, #0C4E91, #48B0E4, #EE3239);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    color: transparent;
+}
+
+/*Section 4 */
+
+.sec4-margin-top {
+    margin-top: 50px;
+}
+
+@media (max-width:1055px) {
+    .content-view {
+        padding: 25px 30px;
+    }
+
+    .sec4-margin-top {
+        margin-top: 0px;
+    }
+}
+
+/* Section 5: Director Section */
+.director-image-shadow {
+    box-shadow: 0 20px 40px -15px rgba(12, 78, 145, 0.15);
+    transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.director-image-shadow:hover {
+    box-shadow: 0 30px 60px -15px rgba(12, 78, 145, 0.25), 0 0 40px -5px rgba(72, 176, 228, 0.15);
+}

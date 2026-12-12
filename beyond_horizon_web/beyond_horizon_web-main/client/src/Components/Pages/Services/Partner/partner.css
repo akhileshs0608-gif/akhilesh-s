@@ -1,0 +1,32 @@
+.content-view {
+    padding: 75px 100px;
+}
+
+.partner-heading {
+    font-size: 48px;
+}
+
+.sec3-partner-content-view {
+    padding: 75px 100px 75px 0px;
+}
+
+@media (max-width:1055px) {
+    .content-view {
+        padding: 25px 30px;
+    }
+
+    .partner-heading {
+        font-size: 30px;
+    }
+
+    .bg-ps1bg {
+        background-image: url(../../../../../public/assets/images/psec1bg.svg);
+        background-size: cover;
+        background-repeat: no-repeat;
+        border-bottom-right-radius: 5rem;
+    }
+
+    .sec3-partner-content-view {
+        padding: 25px 30px;
+    }
+}
