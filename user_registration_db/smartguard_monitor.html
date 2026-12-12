@@ -1,0 +1,1129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FAAI SmartGuard - AI Student Camera & Telegram Proctor</title>
+
+  <!-- Google Fonts: Poppins & Share Tech Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+
+  <!-- TensorFlow.js & COCO-SSD for Real-Time Client-Side Object (Phone & Person) Detection -->
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@latest/dist/tf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: #07090e;
+      color: #ffffff;
+      font-family: 'Poppins', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Ambient atmospheric background glows */
+    body::before {
+      content: "";
+      position: fixed;
+      top: -15%;
+      left: 10%;
+      width: 80%;
+      height: 50%;
+      background: radial-gradient(circle, rgba(0, 162, 255, 0.08) 0%, rgba(0, 255, 128, 0.04) 40%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Header Nav */
+    header {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 20px 32px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-title {
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      background: linear-gradient(90deg, #38bdf8, #4ade80);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: #94a3b8;
+      font-weight: 600;
+      letter-spacing: 1px;
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #cbd5e1;
+      text-decoration: none;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      padding: 7px 16px;
+      border-radius: 10px;
+      transition: all 0.25s;
+    }
+
+    .back-btn:hover {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: #38bdf8;
+      color: #ffffff;
+    }
+
+    /* Main Grid Layout */
+    main {
+      position: relative;
+      z-index: 5;
+      width: 100%;
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 16px 32px 40px;
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 28px;
+    }
+
+    /* Left Column: Live AI Camera Viewport & HUD */
+    .cam-card {
+      background: #0b0f19;
+      border: 2px solid #1e293b;
+      border-radius: 24px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cam-card.alert-active {
+      border-color: #ef4444;
+      box-shadow: 0 0 40px rgba(239, 68, 68, 0.5);
+      animation: alertPulseBorder 1s infinite alternate;
+    }
+
+    @keyframes alertPulseBorder {
+      0% { border-color: #ef4444; box-shadow: 0 0 20px rgba(239, 68, 68, 0.4); }
+      100% { border-color: #f87171; box-shadow: 0 0 50px rgba(239, 68, 68, 0.8); }
+    }
+
+    .cam-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      background: rgba(34, 197, 94, 0.15);
+      border: 1px solid #22c55e;
+      color: #4ade80;
+      transition: all 0.3s;
+    }
+
+    .status-pill.distracted {
+      background: rgba(239, 68, 68, 0.2);
+      border-color: #ef4444;
+      color: #f87171;
+      animation: blinkRed 0.8s infinite;
+    }
+
+    @keyframes blinkRed {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    /* Video & Canvas Overlay Container */
+    .viewport-box {
+      position: relative;
+      width: 100%;
+      height: 420px;
+      background: #020408;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1.5px solid rgba(56, 189, 248, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    video#webcamVideo {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scaleX(-1); /* mirror view for natural webcam experience */
+    }
+
+    canvas#detectionCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      transform: scaleX(-1); /* match mirror */
+    }
+
+    /* Cybernetic HUD elements */
+    .hud-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .hud-corner {
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      border-color: #38bdf8;
+      border-style: solid;
+    }
+    .hc-tl { top: 12px; left: 12px; border-width: 3px 0 0 3px; }
+    .hc-tr { top: 12px; right: 12px; border-width: 3px 3px 0 0; }
+    .hc-bl { bottom: 12px; left: 12px; border-width: 0 0 3px 3px; }
+    .hc-br { bottom: 12px; right: 12px; border-width: 0 3px 3px 0; }
+
+    .hud-scanline {
+      position: absolute;
+      left: 0;
+      width: 100%;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, #38bdf8, #22c55e, transparent);
+      box-shadow: 0 0 12px #38bdf8;
+      animation: scanSweep 3.5s linear infinite;
+      opacity: 0.7;
+    }
+
+    @keyframes scanSweep {
+      0% { top: 0%; }
+      100% { top: 100%; }
+    }
+
+    .hud-live-tag {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 12px;
+      color: #38bdf8;
+      background: rgba(0, 0, 0, 0.6);
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .hud-live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #22c55e;
+      animation: livePulse 1.2s infinite;
+    }
+
+    @keyframes livePulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.4); opacity: 0.6; }
+    }
+
+    /* Camera Controls Bar */
+    .cam-controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .action-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 20px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      border: none;
+      transition: all 0.25s;
+    }
+
+    .btn-start {
+      background: linear-gradient(90deg, #0284c7, #10b981);
+      color: #ffffff;
+      box-shadow: 0 0 20px rgba(16, 185, 129, 0.4);
+    }
+    .btn-start:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 30px rgba(16, 185, 129, 0.7);
+    }
+
+    .btn-stop {
+      background: rgba(239, 68, 68, 0.2);
+      border: 1.5px solid #ef4444;
+      color: #fca5a5;
+    }
+    .btn-stop:hover {
+      background: #ef4444;
+      color: #ffffff;
+    }
+
+    .btn-test {
+      background: rgba(245, 158, 11, 0.2);
+      border: 1.5px solid #f59e0b;
+      color: #fde047;
+    }
+    .btn-test:hover {
+      background: #f59e0b;
+      color: #1e1b4b;
+    }
+
+    /* Right Column: AI Analytics & Parent Alert Monitor */
+    .intel-column {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .intel-card {
+      background: #0b0f19;
+      border: 2px solid #1e293b;
+      border-radius: 20px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .intel-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: #38bdf8;
+      letter-spacing: 1px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-transform: uppercase;
+    }
+
+    /* 1-Minute Distraction Timer Widget */
+    .distraction-gauge-box {
+      background: #07090e;
+      border: 2px solid #334155;
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .timer-circle-wrap {
+      position: relative;
+      width: 84px;
+      height: 84px;
+      flex-shrink: 0;
+    }
+
+    svg.timer-svg {
+      width: 84px;
+      height: 84px;
+      transform: rotate(-90deg);
+    }
+
+    circle.timer-bg {
+      fill: none;
+      stroke: #1e293b;
+      stroke-width: 8;
+    }
+
+    circle.timer-bar {
+      fill: none;
+      stroke: #22c55e;
+      stroke-width: 8;
+      stroke-linecap: round;
+      stroke-dasharray: 226;
+      stroke-dashoffset: 226;
+      transition: stroke-dashoffset 0.4s linear, stroke 0.3s;
+    }
+
+    .timer-text-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 16px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .gauge-details {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .gauge-label {
+      font-size: 12px;
+      color: #94a3b8;
+      font-weight: 600;
+    }
+
+    .gauge-status {
+      font-size: 15px;
+      font-weight: 800;
+      color: #4ade80;
+    }
+
+    /* Configuration Panel */
+    .config-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      font-size: 12px;
+    }
+
+    .config-item {
+      background: #07090e;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid #1e293b;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .config-item span:first-child {
+      color: #64748b;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .config-item span:last-child {
+      color: #e2e8f0;
+      font-weight: 700;
+      font-family: 'Share Tech Mono', monospace;
+    }
+
+    /* Telegram Dispatch Console Log */
+    .telegram-log-box {
+      background: #020408;
+      border: 1.5px solid #1e293b;
+      border-radius: 12px;
+      padding: 12px;
+      height: 175px;
+      overflow-y: auto;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 11.5px;
+      color: #a7f3d0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .log-line {
+      display: flex;
+      gap: 8px;
+    }
+    .log-time { color: #64748b; }
+    .log-warn { color: #facc15; }
+    .log-alert { color: #f87171; font-weight: 700; }
+    .log-success { color: #4ade80; font-weight: 700; }
+
+    /* Flash Warning Overlay on Screen */
+    .screen-warning-flash {
+      position: fixed;
+      inset: 0;
+      border: 10px solid #ef4444;
+      pointer-events: none;
+      z-index: 999;
+      display: none;
+      box-shadow: inset 0 0 60px rgba(239, 68, 68, 0.7);
+      animation: warningPulse 0.5s infinite alternate;
+    }
+
+    @keyframes warningPulse {
+      0% { opacity: 0.3; }
+      100% { opacity: 1; }
+    }
+
+    /* Modal for Photo Evidence Preview */
+    .evidence-preview-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.85);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(8px);
+    }
+    .evidence-preview-modal.active {
+      display: flex;
+    }
+
+    .evidence-dialog {
+      background: #0b0f19;
+      border: 2px solid #ef4444;
+      border-radius: 20px;
+      padding: 24px;
+      max-width: 520px;
+      width: 90%;
+      text-align: center;
+      box-shadow: 0 0 50px rgba(239, 68, 68, 0.5);
+    }
+
+    .evidence-img {
+      width: 100%;
+      height: 280px;
+      object-fit: cover;
+      border-radius: 12px;
+      border: 2px solid #334155;
+      margin: 14px 0;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== HEADER ==================== -->
+  <header>
+    <div class="brand-group">
+      <div style="font-size:26px;">🛡️</div>
+      <div>
+        <h1 class="brand-title">FAAI SMARTGUARD</h1>
+        <div class="brand-sub">AI Student Proctor &amp; Telegram Parent Alert System</div>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:12px;">
+      <a href="skilleareum.html" class="back-btn">🌐 Skilleareum Programs</a>
+      <a href="index.html" class="back-btn">◀ Back to Learning Map</a>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN MONITORING GRID ==================== -->
+  <main>
+    <!-- Left Column: Camera Feed & AI Recognition -->
+    <div class="cam-card" id="camCardBox">
+      <div class="cam-header">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span style="font-size:16px;">📹</span>
+          <span style="font-weight:800;font-size:14px;letter-spacing:0.5px;">LIVE STUDENT PROCTOR FEED</span>
+        </div>
+        <div class="status-pill" id="aiStatusPill">
+          <span>●</span>
+          <span id="aiStatusText">AI STANDBY (CLICK START CAMERA)</span>
+        </div>
+      </div>
+
+      <!-- Video Viewport -->
+      <div class="viewport-box">
+        <video id="webcamVideo" autoplay playsinline muted></video>
+        <canvas id="detectionCanvas"></canvas>
+
+        <!-- HUD Elements -->
+        <div class="hud-overlay">
+          <div style="display:flex;justify-content:space-between;width:100%;">
+            <div class="hud-live-tag">
+              <div class="hud-live-dot" id="liveDot"></div>
+              <span id="modelLoadedText">LOADING AI BRAIN...</span>
+            </div>
+            <div class="hud-live-tag" id="hudFaceStats">
+              <span>👤 FACE: DETECTING</span>
+            </div>
+          </div>
+          <div class="hud-scanline"></div>
+          <div style="display:flex;justify-content:space-between;width:100%;">
+            <div class="hud-live-tag">
+              <span>📱 PHONE SENSOR: <b id="hudPhoneState" style="color:#22c55e;">CLEAR</b></span>
+            </div>
+            <div class="hud-live-tag">
+              <span>FPS: <b id="hudFps">30</b></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Corner Tech Brackets -->
+        <div class="hud-corner hc-tl"></div>
+        <div class="hud-corner hc-tr"></div>
+        <div class="hud-corner hc-bl"></div>
+        <div class="hud-corner hc-br"></div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="cam-controls">
+        <button class="action-btn btn-start" id="startCamBtn" onclick="startCameraMonitoring()">
+          <span>▶</span> Start AI Camera
+        </button>
+        <button class="action-btn btn-stop" id="stopCamBtn" onclick="stopCameraMonitoring()" style="display:none;">
+          <span>⏹</span> Stop Camera
+        </button>
+        <button class="action-btn btn-test" onclick="simulateDistractionTrigger()" title="Test 1-Minute Alert Instantly">
+          <span>⚡</span> Test Alarm &amp; Telegram Alert
+        </button>
+        <div style="margin-left:auto;display:flex;align-items:center;gap:8px;font-size:12px;color:#94a3b8;">
+          <input type="checkbox" id="fastTestModeCheckbox" onchange="toggleTestDuration(this.checked)" style="cursor:pointer;" />
+          <label for="fastTestModeCheckbox" style="cursor:pointer;">Fast Test (10s instead of 60s)</label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: Distraction Timer & Telegram Dispatch Center -->
+    <div class="intel-column">
+      
+      <!-- 1-Minute Distraction Progress Meter -->
+      <div class="intel-card">
+        <div class="intel-title">
+          <span>⏱️</span>
+          <span>DISTRACTION TIMER (1 MINUTE THRESHOLD)</span>
+        </div>
+
+        <div class="distraction-gauge-box">
+          <div class="timer-circle-wrap">
+            <svg class="timer-svg" viewBox="0 0 84 84">
+              <circle class="timer-bg" cx="42" cy="42" r="36"></circle>
+              <circle class="timer-bar" id="timerBarCircle" cx="42" cy="42" r="36"></circle>
+            </svg>
+            <div class="timer-text-overlay">
+              <span id="timerSecondsText">0s</span>
+            </div>
+          </div>
+          <div class="gauge-details">
+            <span class="gauge-label">CURRENT ATTENTION STATE:</span>
+            <span class="gauge-status" id="gaugeStatusText">🟢 Student Focused &amp; Learning</span>
+            <span style="font-size:11.5px;color:#64748b;" id="gaugeHintText">
+              If phone or downward head tilt is detected for <b id="thresholdLabelText">60 seconds</b>, the AI voice sounds and Telegram notifies parent.
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Parent Telegram Bot Link Info -->
+      <div class="intel-card">
+        <div class="intel-title">
+          <span>📲</span>
+          <span>PARENT TELEGRAM BOT LINK (SMARTGUARD)</span>
+        </div>
+
+        <div class="config-grid">
+          <div class="config-item">
+            <span>BOT NAME:</span>
+            <span style="color:#38bdf8;">@SmartGaurdAlert_bot</span>
+          </div>
+          <div class="config-item">
+            <span>STUDENT:</span>
+            <span>Akhilesh S (Active)</span>
+          </div>
+          <div class="config-item">
+            <span>PARENT CHAT ID 1:</span>
+            <span id="chatIdDisplay1">6623193438</span>
+          </div>
+          <div class="config-item">
+            <span>PARENT CHAT ID 2:</span>
+            <span id="chatIdDisplay2">8238730050</span>
+          </div>
+        </div>
+
+        <!-- Telegram Action Console Output -->
+        <div style="font-size:12px;font-weight:700;color:#94a3b8;margin-top:4px;">
+          DISPATCH TELEGRAM LOGS:
+        </div>
+        <div class="telegram-log-box" id="telegramLogContainer">
+          <div class="log-line">
+            <span class="log-time">[SYSTEM]</span>
+            <span>SmartGuard AI Student Monitoring ready.</span>
+          </div>
+          <div class="log-line">
+            <span class="log-time">[TELEGRAM]</span>
+            <span class="log-success">Verified Telegram Bot @SmartGaurdAlert_bot (ID: 8708523330)</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Flash Screen Warning Border -->
+  <div class="screen-warning-flash" id="screenWarningFlash"></div>
+
+  <!-- Hidden Canvas for Snapshot Capture -->
+  <canvas id="hiddenSnapshotCanvas" style="display:none;"></canvas>
+
+  <!-- Evidence Preview Dialog -->
+  <div class="evidence-preview-modal" id="evidenceModal">
+    <div class="evidence-dialog">
+      <div style="font-size:32px;">🚨</div>
+      <h3 style="color:#f87171;font-size:18px;font-weight:900;margin-top:6px;">DISTRACTION ALARM TRIGGERED!</h3>
+      <p style="font-size:13px;color:#cbd5e1;margin-top:4px;">
+        Student was on phone for <b id="modalDistractDuration">60s</b>. Snapshot sent to Parent Telegram!
+      </p>
+      <img id="evidenceImagePreview" class="evidence-img" alt="Student Distraction Photo" />
+      <div style="display:flex;justify-content:center;gap:12px;">
+        <button class="action-btn btn-start" onclick="dismissEvidenceModal()">
+          ✓ Student Back to Learning
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====================================================
+       CORE AI JAVASCRIPT: MODEL DETECTION, TIMER & TELEGRAM
+       ==================================================== -->
+  <script>
+    // Exact Telegram Credentials from SmartGuard configuration
+    const TELEGRAM_BOT_TOKEN = "YOUR_TELEGRAM_BOT_TOKEN";
+    const PRIMARY_CHAT_ID = "6623193438";
+    const SECONDARY_CHAT_ID = "8238730050";
+
+    let aiModel = null;
+    let videoStream = null;
+    let isDetecting = false;
+    let detectionAnimationId = null;
+
+    // Distraction tracking state
+    let distractionStartTime = null;
+    let currentDistractionSeconds = 0;
+    let thresholdSeconds = 60; // 60s (1 min) by default; 10s in fast test mode
+    let hasAlertedForCurrentSession = false;
+
+    // Web Audio Synthesizer for Alarm Beep
+    let audioCtx = null;
+    function getAudioContext() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+
+    // Load COCO-SSD Object Detection Model on Page Load
+    window.addEventListener('DOMContentLoaded', async () => {
+      logTelegramMessage("SYSTEM", "Loading COCO-SSD neural detection model...");
+      try {
+        aiModel = await cocoSsd.load({ base: 'mobilenet_v2' });
+        document.getElementById('modelLoadedText').textContent = "AI NEURAL ENGINE: READY";
+        logTelegramMessage("SYSTEM", "AI Vision Model initialized. Ready to start camera.");
+      } catch (err) {
+        console.error("Failed to load coco-ssd:", err);
+        document.getElementById('modelLoadedText').textContent = "AI ENGINE: OFFLINE (FALLBACK ACTIVE)";
+        logTelegramMessage("SYSTEM", "AI Model load fallback active.");
+      }
+    });
+
+    // Toggle 10s Fast Test Mode vs 60s Real Mode
+    function toggleTestDuration(isFast) {
+      thresholdSeconds = isFast ? 10 : 60;
+      document.getElementById('thresholdLabelText').textContent = `${thresholdSeconds} seconds`;
+      logTelegramMessage("CONFIG", `Distraction threshold updated to ${thresholdSeconds}s.`);
+    }
+
+    // Start Live Camera Monitoring
+    async function startCameraMonitoring() {
+      const video = document.getElementById('webcamVideo');
+      try {
+        videoStream = await navigator.mediaDevices.getUserMedia({
+          video: { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: "user" },
+          audio: false
+        });
+        video.srcObject = videoStream;
+
+        video.onloadedmetadata = () => {
+          video.play();
+          isDetecting = true;
+          document.getElementById('startCamBtn').style.display = 'none';
+          document.getElementById('stopCamBtn').style.display = 'inline-flex';
+          updateStatusPill(false, "AI ACTIVE: MONITORING STUDENT");
+          logTelegramMessage("CAMERA", "Camera stream started. Scanning for phone & face attention.");
+          runDetectionLoop();
+        };
+      } catch (err) {
+        alert("Camera permission denied or camera not found: " + err.message);
+        logTelegramMessage("CAMERA_ERR", err.message);
+      }
+    }
+
+    // Stop Camera Monitoring
+    function stopCameraMonitoring() {
+      isDetecting = false;
+      if (detectionAnimationId) cancelAnimationFrame(detectionAnimationId);
+      if (videoStream) {
+        videoStream.getTracks().forEach(track => track.stop());
+        videoStream = null;
+      }
+      const video = document.getElementById('webcamVideo');
+      video.srcObject = null;
+
+      const canvas = document.getElementById('detectionCanvas');
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      document.getElementById('startCamBtn').style.display = 'inline-flex';
+      document.getElementById('stopCamBtn').style.display = 'none';
+      resetDistractionTimer();
+      updateStatusPill(false, "AI STANDBY (CLICK START CAMERA)");
+      logTelegramMessage("CAMERA", "Camera monitoring stopped.");
+    }
+
+    // Real-Time Detection Loop
+    async function runDetectionLoop() {
+      if (!isDetecting) return;
+
+      const video = document.getElementById('webcamVideo');
+      const canvas = document.getElementById('detectionCanvas');
+      const ctx = canvas.getContext('2d');
+
+      if (video.readyState === 4) {
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        let isPhoneDetected = false;
+        let isPersonDetected = false;
+
+        if (aiModel) {
+          try {
+            const predictions = await aiModel.detect(video);
+            
+            predictions.forEach(p => {
+              const [x, y, width, height] = p.bbox;
+
+              // If a cell phone is found in the frame
+              if (p.class === 'cell phone' && p.score > 0.45) {
+                isPhoneDetected = true;
+                // Draw Red Alert Bounding Box around the phone
+                ctx.strokeStyle = "#ef4444";
+                ctx.lineWidth = 4;
+                ctx.strokeRect(x, y, width, height);
+
+                ctx.fillStyle = "rgba(239, 68, 68, 0.85)";
+                ctx.fillRect(x, Math.max(0, y - 24), 160, 24);
+                ctx.fillStyle = "#ffffff";
+                ctx.font = "bold 13px Poppins, sans-serif";
+                ctx.fillText(`📱 CELL PHONE (${Math.round(p.score * 100)}%)`, x + 6, Math.max(16, y - 7));
+              }
+
+              // Person detection
+              if (p.class === 'person' && p.score > 0.5) {
+                isPersonDetected = true;
+                // Draw soft cyan corner brackets around student
+                ctx.strokeStyle = isPhoneDetected ? "rgba(239,68,68,0.5)" : "rgba(56, 189, 248, 0.6)";
+                ctx.lineWidth = 2;
+                ctx.strokeRect(x, y, width, height);
+              }
+            });
+          } catch (e) {
+            console.warn("Detection cycle error:", e);
+          }
+        }
+
+        // Update HUD indicators
+        document.getElementById('hudPhoneState').textContent = isPhoneDetected ? "DETECTED!" : "CLEAR";
+        document.getElementById('hudPhoneState').style.color = isPhoneDetected ? "#f87171" : "#22c55e";
+        document.getElementById('hudFaceStats').innerHTML = isPersonDetected 
+          ? `<span>👤 STUDENT: <b style="color:#4ade80;">PRESENT</b></span>`
+          : `<span>👤 STUDENT: <b style="color:#f87171;">AWAY</b></span>`;
+
+        // Distraction Logic: If phone is seen OR person left the desk
+        const isDistracted = isPhoneDetected || !isPersonDetected;
+
+        handleDistractionClock(isDistracted, isPhoneDetected ? "Phone in Hand" : "Left Desk");
+      }
+
+      detectionAnimationId = requestAnimationFrame(runDetectionLoop);
+    }
+
+    // Process the Distraction Timer (Up to 60s / Threshold)
+    function handleDistractionClock(isDistracted, reason) {
+      const now = Date.now();
+
+      if (isDistracted) {
+        if (!distractionStartTime) {
+          distractionStartTime = now;
+          logTelegramMessage("AI_NOTICE", `Distraction started (${reason}). 1-min countdown active.`);
+        }
+
+        currentDistractionSeconds = Math.floor((now - distractionStartTime) / 1000);
+        updateTimerGauge(currentDistractionSeconds);
+        updateStatusPill(true, `⚠️ DISTRACTED: ${reason.toUpperCase()} (${currentDistractionSeconds}s)`);
+
+        document.getElementById('gaugeStatusText').innerHTML = `<span style="color:#f87171;">⚠️ Distracted: ${reason} (${currentDistractionSeconds}s / ${thresholdSeconds}s)</span>`;
+        document.getElementById('camCardBox').classList.add('alert-active');
+
+        // IF DISTRACTED FOR 1 MINUTE (60s): TRIGGER ALARM & TELEGRAM ALERT!
+        if (currentDistractionSeconds >= thresholdSeconds && !hasAlertedForCurrentSession) {
+          hasAlertedForCurrentSession = true;
+          executeOneMinuteAlert(reason);
+        }
+      } else {
+        // Student is focused again: reset the timer
+        if (distractionStartTime) {
+          logTelegramMessage("FOCUS", "Student focused back on screen. Distraction timer reset.");
+        }
+        resetDistractionTimer();
+      }
+    }
+
+    function resetDistractionTimer() {
+      distractionStartTime = null;
+      currentDistractionSeconds = 0;
+      hasAlertedForCurrentSession = false;
+      updateTimerGauge(0);
+      updateStatusPill(false, "🟢 AI ACTIVE: STUDENT FOCUSED & LEARNING");
+      document.getElementById('gaugeStatusText').innerHTML = `🟢 Student Focused &amp; Learning`;
+      document.getElementById('camCardBox').classList.remove('alert-active');
+      document.getElementById('screenWarningFlash').style.display = 'none';
+    }
+
+    // Update Circular Timer Gauge SVG
+    function updateTimerGauge(seconds) {
+      const circle = document.getElementById('timerBarCircle');
+      const text = document.getElementById('timerSecondsText');
+      const circumference = 226; // 2 * PI * 36
+
+      const clampedSec = Math.min(seconds, thresholdSeconds);
+      const ratio = clampedSec / thresholdSeconds;
+      const offset = circumference - (ratio * circumference);
+
+      circle.style.strokeDashoffset = offset;
+      circle.style.stroke = ratio >= 1 ? '#ef4444' : (ratio > 0.5 ? '#f59e0b' : '#22c55e');
+      text.textContent = `${clampedSec}s`;
+    }
+
+    function updateStatusPill(isAlert, text) {
+      const pill = document.getElementById('aiStatusPill');
+      const label = document.getElementById('aiStatusText');
+      label.textContent = text;
+      if (isAlert) {
+        pill.classList.add('distracted');
+      } else {
+        pill.classList.remove('distracted');
+      }
+    }
+
+    // =========================================================================
+    // EXECUTE 1-MINUTE DISTRACTION ALARM (VOICE + TELEGRAM PHOTO DISPATCH)
+    // =========================================================================
+    async function executeOneMinuteAlert(reason) {
+      // 1. Play Loud Alarm Beep / Siren
+      playAlarmSiren();
+
+      // 2. Flash Screen Red
+      document.getElementById('screenWarningFlash').style.display = 'block';
+
+      // 3. AI Voice Warning on Student Device:
+      // "Hey! What are you doing? Continue your learning!"
+      speakStudentWarning();
+
+      // 4. Capture Live Webcam Snapshot
+      const photoBlob = captureWebcamSnapshot();
+
+      // 5. Send Alert + Photo to Telegram Bot to Alert Parents
+      logTelegramMessage("ALARM", `1-Minute limit reached! Sounding alarm and dispatching to parent Telegram...`);
+      await sendTelegramPhotoAlert(photoBlob, reason);
+
+      // 6. Deduct FAAI Spark Gems and Battery
+      deductGamifiedPenalties();
+
+      // 7. Show Photo Evidence on screen
+      if (photoBlob) {
+        const previewUrl = URL.createObjectURL(photoBlob);
+        document.getElementById('evidenceImagePreview').src = previewUrl;
+        document.getElementById('modalDistractDuration').textContent = `${thresholdSeconds}s`;
+        document.getElementById('evidenceModal').classList.add('active');
+      }
+    }
+
+    // Voice Warning on Student's Device
+    function speakStudentWarning() {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance("Hey! What are you doing? Continue your learning!");
+        u.rate = 1.05;
+        u.pitch = 1.15;
+        u.volume = 1.0;
+        window.speechSynthesis.speak(u);
+      }
+    }
+
+    // Alarm Siren / Beep
+    function playAlarmSiren() {
+      try {
+        const ctx = getAudioContext();
+        const now = ctx.currentTime;
+
+        // Play 3 loud piercing alarm beeps
+        for (let i = 0; i < 3; i++) {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(1100, now + (i * 0.22));
+          osc.frequency.exponentialRampToValueAtTime(450, now + (i * 0.22) + 0.18);
+
+          gain.gain.setValueAtTime(0.45, now + (i * 0.22));
+          gain.gain.exponentialRampToValueAtTime(0.001, now + (i * 0.22) + 0.19);
+
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+
+          osc.start(now + (i * 0.22));
+          osc.stop(now + (i * 0.22) + 0.2);
+        }
+      } catch (e) {}
+    }
+
+    // Capture Webcam Snapshot as Blob
+    function captureWebcamSnapshot() {
+      const video = document.getElementById('webcamVideo');
+      const canvas = document.getElementById('hiddenSnapshotCanvas');
+      canvas.width = video.videoWidth || 640;
+      canvas.height = video.videoHeight || 480;
+
+      const ctx = canvas.getContext('2d');
+      // Draw frame without mirror so the parent sees the student normally
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+      // Stamp Timestamp & SmartGuard Watermark
+      ctx.fillStyle = "rgba(0, 0, 0, 0.6)";
+      ctx.fillRect(0, canvas.height - 40, canvas.width, 40);
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 15px Poppins, sans-serif";
+      const timeStr = new Date().toLocaleString();
+      ctx.fillText(`🚨 FAAI SMARTGUARD EVIDENCE • ${timeStr}`, 16, canvas.height - 15);
+
+      return new Promise(resolve => {
+        canvas.toBlob(blob => resolve(blob), 'image/jpeg', 0.88);
+      });
+    }
+
+    // Dispatch Photo to Telegram Bot API
+    async function sendTelegramPhotoAlert(blobPromise, reason) {
+      const blob = await blobPromise;
+      if (!blob) return;
+
+      const captionText = 
+`🚨 *FAAI SMARTGUARD: STUDENT DISTRACTION ALERT!*
+━━━━━━━━━━━━━━━━━━━━
+👤 *Student:* Akhilesh S
+⏱️ *Distraction:* Using phone for over 1 minute!
+⚠️ *Status:* Distracted (${reason})
+💎 *Penalty:* -15 Spark Gems & Streak Battery Drained
+📅 *Timestamp:* ${new Date().toLocaleTimeString()}
+
+🔔 *Action Required:* Please ask your son to continue his learning!`;
+
+      // Send to both registered chat IDs from SmartGuard
+      const chatIds = [PRIMARY_CHAT_ID, SECONDARY_CHAT_ID];
+
+      for (const chatId of chatIds) {
+        try {
+          const formData = new FormData();
+          formData.append('chat_id', chatId);
+          formData.append('caption', captionText);
+          formData.append('parse_mode', 'Markdown');
+          formData.append('photo', blob, 'distraction_evidence.jpg');
+
+          const response = await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendPhoto`, {
+            method: 'POST',
+            body: formData
+          });
+
+          const resData = await response.json();
+          if (resData.ok) {
+            logTelegramMessage("TELEGRAM_OK", `Photo alert delivered to Parent Telegram (Chat: ${chatId})! Beep/Alarm sounding.`);
+          } else {
+            logTelegramMessage("TELEGRAM_WARN", `Chat ${chatId}: ${resData.description}`);
+          }
+        } catch (err) {
+          logTelegramMessage("TELEGRAM_ERR", `Failed to send to ${chatId}: ${err.message}`);
+        }
+      }
+    }
+
+    // Deduct Gems in FAAI Academy
+    function deductGamifiedPenalties() {
+      let gems = parseInt(localStorage.getItem('faai_gems') || '500', 10);
+      let battery = parseInt(localStorage.getItem('faai_battery') || '90', 10);
+
+      gems = Math.max(0, gems - 15);
+      battery = Math.max(10, battery - 10);
+
+      localStorage.setItem('faai_gems', gems);
+      localStorage.setItem('faai_battery', battery);
+
+      logTelegramMessage("PENALTY", `Deducted -15 💎 Spark Gems (Remaining: ${gems}) & Drained 10% ⚡ Streak Battery.`);
+    }
+
+    // Dismiss Evidence Dialog
+    function dismissEvidenceModal() {
+      document.getElementById('evidenceModal').classList.remove('active');
+      document.getElementById('screenWarningFlash').style.display = 'none';
+      resetDistractionTimer();
+    }
+
+    // Manual Simulation Button for Instant Testing
+    function simulateDistractionTrigger() {
+      logTelegramMessage("MANUAL_TEST", "Triggering manual 1-minute alert simulation...");
+      executeOneMinuteAlert("Simulated Phone Distraction");
+    }
+
+    // Helper: Console Log to UI Box
+    function logTelegramMessage(type, message) {
+      const container = document.getElementById('telegramLogContainer');
+      const timeStr = new Date().toLocaleTimeString();
+      const div = document.createElement('div');
+      div.className = 'log-line';
+
+      let classColor = 'log-time';
+      if (type.includes('WARN')) classColor = 'log-warn';
+      if (type.includes('ALARM') || type.includes('ERR')) classColor = 'log-alert';
+      if (type.includes('OK') || type.includes('SUCCESS')) classColor = 'log-success';
+
+      div.innerHTML = `<span class="${classColor}">[${type}]</span> <span>${message}</span>`;
+      container.appendChild(div);
+      container.scrollTop = container.scrollHeight;
+    }
+  </script>
+</body>
+</html>

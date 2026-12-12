@@ -1,0 +1,124 @@
+{
+  "info": {
+    "_postman_id": "crud-user-api-2026-intern",
+    "name": "Complete User CRUD API (PHP & MySQL)",
+    "description": "Full CRUD operations (Create, Read, Update, Delete) on the MySQL users table.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. CREATE User (POST)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"full_name\": \"Priya Sharma\",\n  \"email\": \"priya.sharma@example.com\",\n  \"phone_number\": \"+91-9876543210\",\n  \"password\": \"SecurePass@123\",\n  \"account_status\": \"Active\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8000/create.php",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8000",
+          "path": ["create.php"]
+        },
+        "description": "Inserts a new user record with BCRYPT password encryption and duplicate check."
+      }
+    },
+    {
+      "name": "2. READ All Users (GET)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8000/read.php",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8000",
+          "path": ["read.php"]
+        },
+        "description": "Fetches all user records from the database."
+      }
+    },
+    {
+      "name": "3. READ Single User by ID (GET)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8000/read.php?id=1",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8000",
+          "path": ["read.php"],
+          "query": [
+            {
+              "key": "id",
+              "value": "1"
+            }
+          ]
+        },
+        "description": "Fetches a specific user record by its user_id."
+      }
+    },
+    {
+      "name": "4. UPDATE User (POST / PUT)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"user_id\": 1,\n  \"full_name\": \"Johnathan Doe Updated\",\n  \"phone_number\": \"+1-555-8888\",\n  \"account_status\": \"Active\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8000/update.php",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8000",
+          "path": ["update.php"]
+        },
+        "description": "Dynamically updates fields for a user by user_id."
+      }
+    },
+    {
+      "name": "5. DELETE User (DELETE)",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"user_id\": 2\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8000/delete.php?id=2",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8000",
+          "path": ["delete.php"],
+          "query": [
+            {
+              "key": "id",
+              "value": "2"
+            }
+          ]
+        },
+        "description": "Deletes a user from MySQL users table by user_id."
+      }
+    }
+  ]
+}

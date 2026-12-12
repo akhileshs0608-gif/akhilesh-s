@@ -1,0 +1,1051 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FAAI / Skilleareum. Ai - Three Transformative Programs</title>
+  
+  <!-- Google Fonts: Cinzel (Serif title & cards) and Poppins (Modern clean UI) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: #050609;
+      color: #ffffff;
+      font-family: 'Poppins', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* Ambient background glow */
+    body::before {
+      content: "";
+      position: fixed;
+      top: -20%;
+      left: 10%;
+      width: 80%;
+      height: 60%;
+      background: radial-gradient(circle, rgba(0, 150, 255, 0.08) 0%, rgba(0, 255, 120, 0.04) 40%, transparent 75%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      bottom: -10%;
+      left: 20%;
+      width: 60%;
+      height: 50%;
+      background: radial-gradient(circle, rgba(0, 255, 120, 0.06) 0%, rgba(0, 100, 255, 0.03) 50%, transparent 80%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ====================================================
+       TOP NAVIGATION BAR (Pixel-matched from Figma)
+       ==================================================== */
+    header {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 24px 36px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand-logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .logo-icon-svg {
+      width: 32px;
+      height: 32px;
+      filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.7));
+    }
+
+    .brand-name {
+      font-weight: 800;
+      font-size: 17px;
+      letter-spacing: 2px;
+      background: linear-gradient(90deg, #38bdf8 0%, #60a5fa 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 34px;
+      list-style: none;
+    }
+
+    .nav-link {
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 1.2px;
+      color: #f1f5f9;
+      text-decoration: none;
+      transition: color 0.25s, text-shadow 0.25s;
+      cursor: pointer;
+    }
+
+    .nav-link:hover {
+      color: #38bdf8;
+      text-shadow: 0 0 10px rgba(56, 189, 248, 0.6);
+    }
+
+    .nav-link.active {
+      color: #38bdf8;
+      text-shadow: 0 0 12px rgba(56, 189, 248, 0.8);
+      position: relative;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .lang-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 999px;
+      padding: 7px 16px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #e2e8f0;
+      cursor: pointer;
+      transition: all 0.25s;
+    }
+
+    .lang-pill:hover {
+      border-color: #38bdf8;
+      background: rgba(56, 189, 248, 0.1);
+    }
+
+    .user-pill {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      background: rgba(22, 163, 74, 0.1);
+      border: 2px solid #22c55e;
+      border-radius: 999px;
+      padding: 7px 18px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #ffffff;
+      cursor: pointer;
+      box-shadow: 0 0 16px rgba(34, 197, 94, 0.35);
+      transition: all 0.25s;
+    }
+
+    .user-pill:hover {
+      background: rgba(34, 197, 94, 0.25);
+      box-shadow: 0 0 24px rgba(34, 197, 94, 0.6);
+      transform: translateY(-1px);
+    }
+
+    /* ====================================================
+       MAIN SECTION: TITLE & 3 TRANSFORMATIVE CARDS
+       ==================================================== */
+    main {
+      position: relative;
+      z-index: 5;
+      width: 100%;
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 10px 36px 40px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .section-title {
+      font-family: 'Cinzel', serif;
+      font-size: 36px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      color: #ffffff;
+      margin-bottom: 42px;
+      text-shadow: 0 0 20px rgba(56, 189, 248, 0.35);
+      line-height: 1.3;
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 36px;
+      width: 100%;
+    }
+
+    /* Transformative Program Card with Neon Cyan-to-Green Gradient Border */
+    .program-card {
+      position: relative;
+      height: 460px;
+      border-radius: 24px;
+      background: #08090d;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      padding: 34px 28px 24px;
+      transition: all 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+
+      /* Gradient Border Technique */
+      border: 2px solid transparent;
+      background-image: linear-gradient(#08090d, #08090d), linear-gradient(180deg, #0091ff 0%, #00ff66 100%);
+      background-origin: border-box;
+      background-clip: padding-box, border-box;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.8), 0 0 20px rgba(0, 145, 255, 0.1);
+    }
+
+    .program-card:hover {
+      transform: translateY(-12px) scale(1.025);
+      box-shadow: 0 24px 50px rgba(0, 145, 255, 0.3), 0 0 45px rgba(0, 255, 102, 0.35);
+    }
+
+    .program-card:active {
+      transform: translateY(-4px) scale(0.99);
+    }
+
+    .card-content-wrap {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: flex-start;
+      text-align: left;
+    }
+
+    .card-title {
+      font-family: 'Cinzel', serif;
+      font-size: 29px;
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1.35;
+      letter-spacing: 0.5px;
+      pointer-events: none;
+      transition: color 0.3s, text-shadow 0.3s;
+    }
+
+    .program-card:hover .card-title {
+      color: #f0fdf4;
+      text-shadow: 0 0 20px rgba(0, 255, 102, 0.6);
+    }
+
+    .card-img-wrap {
+      width: 100%;
+      display: flex;
+      justify-content: flex-end;
+      align-items: flex-end;
+      margin-top: auto;
+      padding-bottom: 24px;
+      pointer-events: none;
+    }
+
+    .card-art-img {
+      max-height: 135px;
+      max-width: 155px;
+      object-fit: contain;
+      filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.15));
+      transition: transform 0.4s ease, filter 0.4s ease;
+    }
+
+    .program-card:hover .card-art-img {
+      transform: scale(1.08) translateY(-4px);
+      filter: drop-shadow(0 0 18px rgba(56, 189, 248, 0.55));
+    }
+
+    .card-hint-pill {
+      position: absolute;
+      bottom: 18px;
+      left: 28px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1.2px;
+      color: #38bdf8;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      padding: 5px 14px;
+      border-radius: 999px;
+      opacity: 0.85;
+      transition: all 0.3s;
+    }
+
+    .program-card:hover .card-hint-pill {
+      opacity: 1;
+      background: rgba(34, 197, 94, 0.2);
+      border-color: #22c55e;
+      color: #86efac;
+      box-shadow: 0 0 16px rgba(34, 197, 94, 0.5);
+    }
+
+    /* ====================================================
+       INTERACTIVE FLOATING SOAP BUBBLE (MODAL POPUP)
+       ==================================================== */
+    .bubble-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 4, 8, 0.65);
+      backdrop-filter: blur(6px);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transition: opacity 0.35s ease;
+    }
+
+    .bubble-overlay.active {
+      display: flex;
+      opacity: 1;
+    }
+
+    /* The Realistic Floating Soap Bubble Container */
+    .floating-bubble {
+      position: relative;
+      width: 620px;
+      min-height: 520px;
+      border-radius: 50% 50% 50% 50% / 50% 50% 50% 50%;
+      padding: 55px 60px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      user-select: text;
+      cursor: default;
+
+      /* Realistic Dark Obsidian Soap Bubble Glassmorphism (Toned down, zero glare) */
+      background: 
+        radial-gradient(circle at 28% 22%, rgba(56, 189, 248, 0.12) 0%, transparent 45%),
+        radial-gradient(circle at 75% 78%, rgba(0, 255, 136, 0.12) 0%, rgba(138, 43, 226, 0.1) 40%, transparent 70%),
+        rgba(8, 11, 20, 0.94);
+      
+      border: 1.8px solid rgba(56, 189, 248, 0.5);
+      box-shadow: 
+        0 0 45px rgba(0, 145, 255, 0.3),
+        0 0 75px rgba(0, 255, 136, 0.2),
+        inset 0 0 30px rgba(0, 255, 136, 0.2),
+        inset 0 0 50px rgba(168, 85, 247, 0.18),
+        inset 0 4px 15px rgba(255, 255, 255, 0.2);
+      
+      backdrop-filter: blur(16px);
+      transform-origin: center center;
+    }
+
+    /* Natural Fluid Wobble & Floating keyframe animations */
+    @keyframes bubbleRise {
+      0% {
+        transform: translateY(90vh) scale(0.28);
+        opacity: 0;
+      }
+      60% {
+        transform: translateY(-12px) scale(1.04);
+        opacity: 1;
+      }
+      80% {
+        transform: translateY(6px) scale(0.98);
+      }
+      100% {
+        transform: translateY(0) scale(1);
+        opacity: 1;
+      }
+    }
+
+    @keyframes bubbleGentleFloat {
+      0%, 100% {
+        transform: translateY(0px) rotate(0deg);
+        border-radius: 50% 50% 50% 50% / 50% 50% 50% 50%;
+      }
+      33% {
+        transform: translateY(-12px) rotate(0.8deg);
+        border-radius: 49% 51% 52% 48% / 51% 49% 51% 49%;
+      }
+      66% {
+        transform: translateY(8px) rotate(-0.8deg);
+        border-radius: 52% 48% 49% 51% / 48% 52% 49% 51%;
+      }
+    }
+
+    /* Soft specular sheen at top edge (comfortable, non-distracting) */
+    .floating-bubble::before {
+      content: "";
+      position: absolute;
+      top: 18px;
+      left: 20%;
+      width: 60%;
+      height: 30%;
+      border-radius: 50%;
+      background: radial-gradient(ellipse at 50% 20%, rgba(255, 255, 255, 0.15) 0%, transparent 60%);
+      pointer-events: none;
+      filter: blur(3px);
+    }
+
+    .floating-bubble.animate-rise {
+      animation: 
+        bubbleRise 0.95s cubic-bezier(0.22, 1, 0.36, 1) forwards,
+        bubbleGentleFloat 5s ease-in-out infinite 0.95s;
+    }
+
+    /* ====================================================
+       POP / BURST ANIMATION (When cross button is clicked)
+       ==================================================== */
+    @keyframes bubbleBurstPop {
+      0% {
+        transform: scale(1);
+        opacity: 1;
+        filter: brightness(1);
+      }
+      35% {
+        transform: scale(1.18);
+        opacity: 0.95;
+        filter: brightness(2.2);
+        border-radius: 44% 56% 40% 60% / 60% 40% 58% 42%;
+      }
+      70% {
+        transform: scale(1.35);
+        opacity: 0.4;
+        filter: brightness(3);
+      }
+      100% {
+        transform: scale(1.55);
+        opacity: 0;
+        visibility: hidden;
+      }
+    }
+
+    .floating-bubble.bursting {
+      animation: bubbleBurstPop 0.28s cubic-bezier(0.1, 0.9, 0.2, 1) forwards !important;
+      pointer-events: none;
+    }
+
+    /* Particle Explosion Canvas for real droplets */
+    #burstCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 150;
+    }
+
+    /* Close / Cross Button */
+    .bubble-close-btn {
+      position: absolute;
+      top: 26px;
+      right: 38px;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: rgba(239, 68, 68, 0.2);
+      border: 2px solid #ef4444;
+      color: #ffffff;
+      font-size: 18px;
+      font-weight: 900;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.22s ease;
+      box-shadow: 0 0 15px rgba(239, 68, 68, 0.4);
+      z-index: 20;
+    }
+
+    .bubble-close-btn:hover {
+      background: #ef4444;
+      transform: scale(1.16) rotate(90deg);
+      box-shadow: 0 0 24px rgba(239, 68, 68, 0.85);
+    }
+
+    .bubble-close-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* Inside Bubble Content Typography & Badges */
+    .bubble-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.2);
+      border: 1px solid #38bdf8;
+      color: #e0f2fe;
+      margin-bottom: 12px;
+    }
+
+    .bubble-title {
+      font-family: 'Cinzel', serif;
+      font-size: 26px;
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.3;
+      margin-bottom: 10px;
+      text-shadow: 0 0 14px rgba(56, 189, 248, 0.5);
+    }
+
+    .bubble-subtitle {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #a7f3d0;
+      margin-bottom: 18px;
+      line-height: 1.45;
+    }
+
+    .bubble-features {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      width: 100%;
+      max-width: 470px;
+      text-align: left;
+      margin-bottom: 22px;
+    }
+
+    .bubble-feature-item {
+      font-size: 12.5px;
+      color: #e2e8f0;
+      line-height: 1.4;
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 7px 12px;
+      border-radius: 10px;
+    }
+
+    .bubble-feature-item b {
+      color: #38bdf8;
+    }
+
+    .bubble-action-btn {
+      background: linear-gradient(90deg, #0284c7 0%, #10b981 100%);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 13.5px;
+      letter-spacing: 0.5px;
+      padding: 11px 32px;
+      border-radius: 999px;
+      border: 2px solid #ffffff;
+      cursor: pointer;
+      box-shadow: 0 0 20px rgba(16, 185, 129, 0.5);
+      transition: all 0.25s;
+    }
+
+    .bubble-action-btn:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 30px rgba(16, 185, 129, 0.8);
+    }
+
+    /* Back to FAAI Academy Button at top left */
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #94a3b8;
+      text-decoration: none;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      padding: 6px 14px;
+      border-radius: 8px;
+      transition: all 0.2s;
+    }
+
+    .back-btn:hover {
+      color: #ffffff;
+      border-color: #38bdf8;
+      background: rgba(56, 189, 248, 0.15);
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 1024px) {
+      .cards-grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+      }
+      .program-card {
+        height: 240px;
+      }
+      .floating-bubble {
+        width: 90vw;
+        border-radius: 28px;
+        padding: 40px 24px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== TOP NAVIGATION ==================== -->
+  <header>
+    <div style="display:flex;align-items:center;gap:18px;">
+      <a href="index.html" class="back-btn" title="Return to FAAI Gamified Journey">
+        ◀ Return to FAAI Map
+      </a>
+      <a href="smartguard_monitor.html" class="back-btn" style="border-color:#ef4444;color:#fca5a5;" title="Open AI Camera Student Proctor">
+        🛡️ AI SmartGuard
+      </a>
+      <a href="#" class="brand-logo">
+        <!-- 3-Cube Geometric Logo SVG -->
+        <svg class="logo-icon-svg" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M20 3L35 11.5V28.5L20 37L5 28.5V11.5L20 3Z" stroke="#38bdf8" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M20 3V20M20 20L35 11.5M20 20L5 11.5M20 20V37" stroke="#22c55e" stroke-width="1.8"/>
+          <path d="M12.5 7.25L27.5 15.75M27.5 24.25L12.5 32.75" stroke="#38bdf8" stroke-width="1.2" stroke-dasharray="2 2"/>
+        </svg>
+        <span class="brand-name">SKILLEAREUM</span>
+      </a>
+    </div>
+
+    <nav>
+      <ul class="nav-links">
+        <li><a href="#" class="nav-link active">HOME</a></li>
+        <li><a href="#" class="nav-link">ABOUT US</a></li>
+        <li><a href="#" class="nav-link">COMMUNITY</a></li>
+        <li><a href="#" class="nav-link">WHITEPAPER</a></li>
+        <li><a href="#" class="nav-link">CONTACT US</a></li>
+      </ul>
+    </nav>
+
+    <div class="nav-actions">
+      <div class="lang-pill">
+        <span>🇺🇸</span>
+        <span>English</span>
+      </div>
+      <div class="user-pill" onclick="window.location.href='index.html'">
+        <span>👤 Learner</span>
+        <span style="font-size:10px;">▼</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT: 3 TRANSFORMATIVE PROGRAMS ==================== -->
+  <main>
+    <h1 class="section-title">
+      FAAI / Skilleareum. Ai - Three Transformative Programs
+    </h1>
+
+    <!-- 3 Glowing Gradient Border Cards matching Figma -->
+    <div class="cards-grid">
+      <!-- Card 1: Psychometric Assesment -->
+      <div class="program-card" onclick="openProgramBubble('psychometric', 0)" id="card-psychometric">
+        <div class="card-content-wrap">
+          <h2 class="card-title">Psychometric<br>Assesment</h2>
+          <div class="card-img-wrap">
+            <img src="card_img_brain.png" alt="Brain Bulb" class="card-art-img" />
+          </div>
+        </div>
+        <div class="card-hint-pill">✨ TOUCH TO FLOAT BUBBLE</div>
+      </div>
+
+      <!-- Card 2: Genetic precision coaching -->
+      <div class="program-card" onclick="openProgramBubble('genetic', 1)" id="card-genetic">
+        <div class="card-content-wrap">
+          <h2 class="card-title">Genetic precision<br>coaching</h2>
+          <div class="card-img-wrap">
+            <img src="card_img_dna.png" alt="DNA Helix" class="card-art-img" style="filter: drop-shadow(0 0 10px rgba(56,189,248,0.4));" />
+          </div>
+        </div>
+        <div class="card-hint-pill">✨ TOUCH TO FLOAT BUBBLE</div>
+      </div>
+
+      <!-- Card 3: Vocational and industrial ready course -->
+      <div class="program-card" onclick="openProgramBubble('vocational', 2)" id="card-vocational">
+        <div class="card-content-wrap">
+          <h2 class="card-title">Vocational and<br>industrial ready<br>course</h2>
+          <div class="card-img-wrap">
+            <img src="card_img_cap.png" alt="Graduation Cap" class="card-art-img" style="filter: drop-shadow(0 0 10px rgba(74,222,128,0.4));" />
+          </div>
+        </div>
+        <div class="card-hint-pill">✨ TOUCH TO FLOAT BUBBLE</div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ==================== FLOATING BUBBLE OVERLAY ==================== -->
+  <div class="bubble-overlay" id="bubbleOverlay" onclick="handleOverlayClick(event)">
+    
+    <!-- Soap Bubble Container -->
+    <div class="floating-bubble" id="floatingBubble">
+      
+      <!-- Pop / Cross Button -->
+      <button class="bubble-close-btn" id="bubbleCloseBtn" onclick="burstBubble()" title="Pop this Bubble!">
+        ✕
+      </button>
+
+      <!-- Dynamic Content Inside the Bubble -->
+      <div id="bubbleContentArea">
+        <!-- Populated via JavaScript dynamically based on clicked card -->
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- Fullscreen Particle Burst Canvas -->
+  <canvas id="burstCanvas"></canvas>
+
+  <!-- ====================================================
+       INTERACTIVE JAVASCRIPT: BUBBLE RISE, AUDIO & BURST
+       ==================================================== -->
+  <script>
+    // Data definition for the 3 Transformative Programs
+    const PROGRAM_DATA = {
+      psychometric: {
+        badge: "🧠 COGNITIVE & EMOTIONAL INTELLIGENCE",
+        title: "Psychometric Assessment",
+        subtitle: "Deep neuro-psychological profiling to unlock your innate learning style and cognitive superpowers.",
+        features: [
+          { bold: "Cognitive Strengths Matrix:", desc: "Maps spatial, analytical, creative, and logic faculties using gamified micro-tasks." },
+          { bold: "Focus & Resilience Diagnostics:", desc: "Tracks endurance under difficulty and personal attention cycles." },
+          { bold: "Personalized AI Mentor Matching:", desc: "Pairs students with their optimal AI guide (Ben 10, Ash, Bheem, Jackie Chan)." },
+          { bold: "Future Career Forecasting:", desc: "Connects early passions with emerging 2030+ AI & technology disciplines." }
+        ],
+        btnText: "Take Free Psychometric Quiz ➔"
+      },
+      genetic: {
+        badge: "🧬 BIOLOGY-INFORMED LEARNING",
+        title: "Genetic Precision Coaching",
+        subtitle: "Hyper-tailored mentorship synchronized with your biological rhythms and peak alertness states.",
+        features: [
+          { bold: "Circadian Rhythm Optimization:", desc: "Pins intensive coding and math sprints to your natural peak energy windows." },
+          { bold: "Neuro-Adaptive Pacing:", desc: "Dynamically regulates study intervals to eliminate mental fatigue and burnout." },
+          { bold: "Dopamine-Engineered Streaks:", desc: "Builds permanent study habits via gamified battery recharges and spark gems." },
+          { bold: "Holistic Mind-Body Vitality:", desc: "Synergizes deep sleep hygiene and physical movement for maximum retention." }
+        ],
+        btnText: "Explore Precision Coaching ➔"
+      },
+      vocational: {
+        badge: "⚙️ DIRECT-TO-INDUSTRY SKILLS",
+        title: "Vocational & Industrial Ready Course",
+        subtitle: "Empowering next-gen learners with hands-on AI tools, automation, robotics, and real jobs.",
+        features: [
+          { bold: "Real-World AI Workflows:", desc: "Master prompt engineering, computer vision, data analysis, and autonomous agents." },
+          { bold: "Industrial Sandbox Labs:", desc: "Simulate smart manufacturing, IoT robotics, and automated drone farming systems." },
+          { bold: "Verified Portfolio Projects:", desc: "Graduate with 5 deployed live cloud projects and verifiable GitHub credentials." },
+          { bold: "Direct Enterprise Bridge:", desc: "Guaranteed mentorship pathways connecting students to regional tech internships." }
+        ],
+        btnText: "Enroll in Vocational Track ➔"
+      }
+    };
+
+    let isBubbleActive = false;
+    let isBursting = false;
+
+    // Web Audio API Synthesizer for realistic Bubble "POP!" sound
+    let audioCtx = null;
+    function getAudioContext() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    // Synthesize an authentic soap bubble "POP!" (frequency drop + surface snap noise burst)
+    function playBubblePopSound() {
+      try {
+        const ctx = getAudioContext();
+        const now = ctx.currentTime;
+
+        // 1. Sine wave frequency plunge (liquid bubble snap)
+        const osc = ctx.createOscillator();
+        const oscGain = ctx.createGain();
+
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(820, now);
+        osc.frequency.exponentialRampToValueAtTime(110, now + 0.12);
+
+        oscGain.gain.setValueAtTime(0.55, now);
+        oscGain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+
+        osc.connect(oscGain);
+        oscGain.connect(ctx.destination);
+
+        osc.start(now);
+        osc.stop(now + 0.14);
+
+        // 2. High-frequency noise snap (thin soap film tearing instantly)
+        const bufferSize = ctx.sampleRate * 0.05; // 50ms
+        const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.012));
+        }
+
+        const noise = ctx.createBufferSource();
+        noise.buffer = buffer;
+
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'highpass';
+        filter.frequency.value = 1800;
+
+        const noiseGain = ctx.createGain();
+        noiseGain.gain.setValueAtTime(0.35, now);
+        noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+
+        noise.connect(filter);
+        filter.connect(noiseGain);
+        noiseGain.connect(ctx.destination);
+
+        noise.start(now);
+      } catch (err) {
+        console.warn("Audio playback not supported or user gesture needed:", err);
+      }
+    }
+
+    // Synthesize a subtle rising air-whoosh when the bubble floats up
+    function playBubbleRiseSound() {
+      try {
+        const ctx = getAudioContext();
+        const now = ctx.currentTime;
+
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(260, now);
+        osc.frequency.exponentialRampToValueAtTime(620, now + 0.6);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.18, now + 0.3);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.7);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+
+        osc.start(now);
+        osc.stop(now + 0.75);
+      } catch (e) {}
+    }
+
+    // Open and Float the Bubble from the bottom
+    let lastTriggerTime = 0;
+    function openProgramBubble(programKey, cardIndex) {
+      const now = Date.now();
+      if (now - lastTriggerTime < 350) return; // debounce touch/click
+      lastTriggerTime = now;
+
+      if (isBursting) return;
+
+      const data = PROGRAM_DATA[programKey];
+      if (!data) return;
+
+      const overlay = document.getElementById('bubbleOverlay');
+      const bubble = document.getElementById('floatingBubble');
+      const content = document.getElementById('bubbleContentArea');
+
+      // Populate content
+      let featuresHtml = '';
+      data.features.forEach(f => {
+        featuresHtml += `
+          <li class="bubble-feature-item">
+            <span style="color:#22c55e;">✔</span>
+            <span><b>${f.bold}</b> ${f.desc}</span>
+          </li>
+        `;
+      });
+
+      content.innerHTML = `
+        <div class="bubble-badge">${data.badge}</div>
+        <h2 class="bubble-title">${data.title}</h2>
+        <p class="bubble-subtitle">${data.subtitle}</p>
+        <ul class="bubble-features">
+          ${featuresHtml}
+        </ul>
+        <button class="bubble-action-btn" onclick="burstBubble()">
+          ${data.btnText}
+        </button>
+      `;
+
+      // Reset animation classes
+      bubble.classList.remove('bursting', 'animate-rise');
+      void bubble.offsetWidth; // force reflow
+
+      overlay.classList.add('active');
+      bubble.classList.add('animate-rise');
+      isBubbleActive = true;
+
+      playBubbleRiseSound();
+    }
+
+    // When clicking the cross button: BURST LIKE A REAL BUBBLE!
+    function burstBubble() {
+      if (!isBubbleActive || isBursting) return;
+      isBursting = true;
+
+      // 1. Play real sound pop
+      playBubblePopSound();
+
+      // 2. Trigger visual bubble expansion and rupture
+      const bubble = document.getElementById('floatingBubble');
+      bubble.classList.add('bursting');
+
+      // 3. Spawn physics-based water droplets on canvas
+      const rect = bubble.getBoundingClientRect();
+      const centerX = rect.left + rect.width / 2;
+      const centerY = rect.top + rect.height / 2;
+      const radius = rect.width / 2;
+
+      spawnBurstDroplets(centerX, centerY, radius);
+
+      // 4. Close overlay once burst completes
+      setTimeout(() => {
+        const overlay = document.getElementById('bubbleOverlay');
+        overlay.classList.remove('active');
+        bubble.classList.remove('bursting', 'animate-rise');
+        isBubbleActive = false;
+        isBursting = false;
+      }, 300);
+    }
+
+    function handleOverlayClick(e) {
+      // If user clicks the dark background outside the bubble, also burst it
+      if (e.target.id === 'bubbleOverlay') {
+        burstBubble();
+      }
+    }
+
+    // ====================================================
+    // REALISTIC DROPLET BURST PARTICLE SYSTEM (CANVAS)
+    // ====================================================
+    const canvas = document.getElementById('burstCanvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+    let animationFrameId = null;
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function spawnBurstDroplets(centerX, centerY, bubbleRadius) {
+      particles = [];
+      const dropletCount = 65; // realistic fine mist + sparkling droplets
+
+      // Vibrant thin-film iridescent bubble colors
+      const colors = [
+        '#38bdf8', '#22c55e', '#a855f7', '#f472b6', '#34d399', '#ffffff', '#60a5fa'
+      ];
+
+      for (let i = 0; i < dropletCount; i++) {
+        // Particles originate along the outer rim + surface of the bubble
+        const angle = Math.random() * Math.PI * 2;
+        const distFromCenter = bubbleRadius * (0.85 + Math.random() * 0.25);
+        const x = centerX + Math.cos(angle) * distFromCenter;
+        const y = centerY + Math.sin(angle) * distFromCenter;
+
+        // Explode radially outward from center with varied velocity
+        const speed = 4.5 + Math.random() * 9.5;
+        const vx = Math.cos(angle) * speed + (Math.random() - 0.5) * 2;
+        const vy = Math.sin(angle) * speed + (Math.random() - 0.5) * 2;
+
+        particles.push({
+          x: x,
+          y: y,
+          vx: vx,
+          vy: vy,
+          radius: 2 + Math.random() * 4.5,
+          alpha: 1,
+          decay: 0.02 + Math.random() * 0.035,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          gravity: 0.16
+        });
+      }
+
+      if (!animationFrameId) {
+        animateParticles();
+      }
+    }
+
+    function animateParticles() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      let aliveCount = 0;
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        if (p.alpha > 0.01) {
+          aliveCount++;
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += p.gravity;
+          p.vx *= 0.96; // air friction
+          p.alpha -= p.decay;
+
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.alpha);
+          ctx.fillStyle = p.color;
+          ctx.shadowBlur = 10;
+          ctx.shadowColor = p.color;
+
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, Math.max(0.5, p.radius * p.alpha), 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      if (aliveCount > 0) {
+        animationFrameId = requestAnimationFrame(animateParticles);
+      } else {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        animationFrameId = null;
+      }
+    }
+
+    // Keyboard Accessibility: Escape key bursts the bubble
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && isBubbleActive) {
+        burstBubble();
+      }
+    });
+
+    // Auto-launch demo bubble if ?demo=psychometric in URL
+    window.addEventListener('DOMContentLoaded', () => {
+      const params = new URLSearchParams(window.location.search);
+      const demo = params.get('demo');
+      if (demo && PROGRAM_DATA[demo]) {
+        setTimeout(() => openProgramBubble(demo, 0), 250);
+      }
+    });
+  </script>
+</body>
+</html>

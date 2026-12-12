@@ -1,0 +1,1087 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Skilleareum - 6 Interactive Animation Concepts Lab</title>
+
+  <!-- Google Fonts: Cinzel & Poppins -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Poppins:wght@300;400;500;600;700;800&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: #050609;
+      color: #ffffff;
+      font-family: 'Poppins', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Ambient background glow */
+    body::before {
+      content: "";
+      position: fixed;
+      top: -20%;
+      left: 10%;
+      width: 80%;
+      height: 60%;
+      background: radial-gradient(circle, rgba(0, 150, 255, 0.08) 0%, rgba(0, 255, 120, 0.04) 40%, transparent 75%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ====================================================
+       TOP CONTROL BAR: CONCEPT SWITCHER
+       ==================================================== */
+    .concept-switcher-bar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(10, 12, 18, 0.95);
+      border-bottom: 2px solid #1e293b;
+      backdrop-filter: blur(12px);
+      padding: 10px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .switcher-title {
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      color: #fde047;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .concept-pills {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .concept-pill-btn {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #cbd5e1;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      white-space: nowrap;
+    }
+
+    .concept-pill-btn:hover {
+      background: rgba(56, 189, 248, 0.15);
+      border-color: #38bdf8;
+      color: #ffffff;
+      transform: translateY(-1px);
+    }
+
+    .concept-pill-btn.active {
+      background: linear-gradient(90deg, #0284c7, #10b981);
+      border-color: #ffffff;
+      color: #ffffff;
+      box-shadow: 0 0 16px rgba(16, 185, 129, 0.6);
+    }
+
+    /* Concept description banner */
+    .concept-banner {
+      background: rgba(15, 23, 42, 0.7);
+      border-bottom: 1px solid rgba(56, 189, 248, 0.25);
+      padding: 8px 36px;
+      font-size: 12.5px;
+      color: #94a3b8;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .concept-banner b {
+      color: #38bdf8;
+    }
+
+    /* ====================================================
+       PAGE HEADER
+       ==================================================== */
+    header {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 20px 36px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand-logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+    }
+
+    .brand-name {
+      font-weight: 800;
+      font-size: 17px;
+      letter-spacing: 2px;
+      background: linear-gradient(90deg, #38bdf8 0%, #60a5fa 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 30px;
+      list-style: none;
+    }
+
+    .nav-link {
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      color: #f1f5f9;
+      text-decoration: none;
+    }
+
+    .nav-link.active {
+      color: #38bdf8;
+      text-shadow: 0 0 10px rgba(56, 189, 248, 0.6);
+    }
+
+    /* ====================================================
+       MAIN SECTION & CARDS GRID
+       ==================================================== */
+    main {
+      position: relative;
+      z-index: 5;
+      width: 100%;
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 15px 36px 40px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      perspective: 1400px; /* for 3D card flips */
+    }
+
+    .section-title {
+      font-family: 'Cinzel', serif;
+      font-size: 34px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      color: #ffffff;
+      margin-bottom: 34px;
+      text-shadow: 0 0 20px rgba(56, 189, 248, 0.35);
+      line-height: 1.3;
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 36px;
+      width: 100%;
+      transition: all 0.6s cubic-bezier(0.25, 1, 0.5, 1);
+    }
+
+    /* Base Program Card */
+    .program-card {
+      position: relative;
+      height: 460px;
+      border-radius: 24px;
+      background: #08090d;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      padding: 34px 28px 24px;
+      transition: all 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+
+      border: 2px solid transparent;
+      background-image: linear-gradient(#08090d, #08090d), linear-gradient(180deg, #0091ff 0%, #00ff66 100%);
+      background-origin: border-box;
+      background-clip: padding-box, border-box;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.8), 0 0 20px rgba(0, 145, 255, 0.1);
+      transform-style: preserve-3d;
+    }
+
+    .program-card:hover {
+      transform: translateY(-10px) scale(1.02);
+      box-shadow: 0 24px 50px rgba(0, 145, 255, 0.3), 0 0 45px rgba(0, 255, 102, 0.35);
+    }
+
+    .card-content-wrap {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: flex-start;
+      text-align: left;
+    }
+
+    .card-title {
+      font-family: 'Cinzel', serif;
+      font-size: 29px;
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1.35;
+      letter-spacing: 0.5px;
+      pointer-events: none;
+      transition: color 0.3s;
+    }
+
+    .program-card:hover .card-title {
+      color: #f0fdf4;
+      text-shadow: 0 0 20px rgba(0, 255, 102, 0.6);
+    }
+
+    .card-img-wrap {
+      width: 100%;
+      display: flex;
+      justify-content: flex-end;
+      align-items: flex-end;
+      margin-top: auto;
+      padding-bottom: 24px;
+      pointer-events: none;
+    }
+
+    .card-art-img {
+      max-height: 135px;
+      max-width: 155px;
+      object-fit: contain;
+      filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.15));
+      transition: transform 0.4s ease, filter 0.4s ease;
+    }
+
+    .program-card:hover .card-art-img {
+      transform: scale(1.08) translateY(-4px);
+      filter: drop-shadow(0 0 18px rgba(56, 189, 248, 0.55));
+    }
+
+    .card-hint-pill {
+      position: absolute;
+      bottom: 18px;
+      left: 28px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1.2px;
+      color: #38bdf8;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      padding: 5px 14px;
+      border-radius: 999px;
+      transition: all 0.3s;
+    }
+
+    .program-card:hover .card-hint-pill {
+      background: rgba(34, 197, 94, 0.2);
+      border-color: #22c55e;
+      color: #86efac;
+      box-shadow: 0 0 16px rgba(34, 197, 94, 0.5);
+    }
+
+    /* ====================================================
+       COMMON MODAL OVERLAY & POPUP STYLING
+       ==================================================== */
+    .ideas-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 5, 10, 0.78);
+      backdrop-filter: blur(8px);
+      z-index: 200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transition: opacity 0.35s ease;
+    }
+
+    .ideas-overlay.active {
+      display: flex;
+      opacity: 1;
+    }
+
+    .close-circle-btn {
+      position: absolute;
+      top: 24px;
+      right: 28px;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: rgba(239, 68, 68, 0.2);
+      border: 2px solid #ef4444;
+      color: #ffffff;
+      font-size: 18px;
+      font-weight: 900;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.22s ease;
+      box-shadow: 0 0 16px rgba(239, 68, 68, 0.4);
+      z-index: 50;
+    }
+
+    .close-circle-btn:hover {
+      background: #ef4444;
+      transform: scale(1.15) rotate(90deg);
+      box-shadow: 0 0 24px rgba(239, 68, 68, 0.8);
+    }
+
+    /* Typography inside content */
+    .popup-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.2);
+      border: 1px solid #38bdf8;
+      color: #e0f2fe;
+      margin-bottom: 12px;
+    }
+
+    .popup-title {
+      font-family: 'Cinzel', serif;
+      font-size: 28px;
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.3;
+      margin-bottom: 8px;
+      text-shadow: 0 0 16px rgba(56, 189, 248, 0.5);
+    }
+
+    .popup-subtitle {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #a7f3d0;
+      margin-bottom: 18px;
+      line-height: 1.45;
+    }
+
+    .popup-features {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      width: 100%;
+      text-align: left;
+      margin-bottom: 22px;
+    }
+
+    .popup-feature-item {
+      font-size: 12.5px;
+      color: #e2e8f0;
+      line-height: 1.4;
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 7px 12px;
+      border-radius: 10px;
+    }
+
+    .popup-feature-item b {
+      color: #38bdf8;
+    }
+
+    .popup-action-btn {
+      background: linear-gradient(90deg, #0284c7 0%, #10b981 100%);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 13.5px;
+      letter-spacing: 0.5px;
+      padding: 11px 32px;
+      border-radius: 999px;
+      border: 2px solid #ffffff;
+      cursor: pointer;
+      box-shadow: 0 0 20px rgba(16, 185, 129, 0.5);
+      transition: all 0.25s;
+    }
+
+    .popup-action-btn:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 30px rgba(16, 185, 129, 0.8);
+    }
+
+    /* =========================================================================
+       CONCEPT 1: HOLOGRAPHIC CYBER-PORTAL
+       ========================================================================= */
+    .portal-box {
+      position: relative;
+      width: 660px;
+      background: rgba(10, 16, 28, 0.92);
+      border: 2px solid #00ffff;
+      border-radius: 20px;
+      padding: 44px 48px;
+      text-align: center;
+      box-shadow: 0 0 50px rgba(0, 255, 255, 0.4), inset 0 0 30px rgba(0, 255, 255, 0.15);
+      backdrop-filter: blur(16px);
+      transform: scale(0.6) translateY(60px);
+      opacity: 0;
+      transition: all 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* Cyber grid overlay */
+    .portal-box::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: linear-gradient(rgba(0, 255, 255, 0.05) 1px, transparent 1px),
+                        linear-gradient(90deg, rgba(0, 255, 255, 0.05) 1px, transparent 1px);
+      background-size: 24px 24px;
+      border-radius: 18px;
+      pointer-events: none;
+    }
+
+    /* Holographic corner tech brackets */
+    .tech-corner {
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      border-color: #38bdf8;
+      border-style: solid;
+    }
+    .tc-tl { top: -2px; left: -2px; border-width: 4px 0 0 4px; }
+    .tc-tr { top: -2px; right: -2px; border-width: 4px 4px 0 0; }
+    .tc-bl { bottom: -2px; left: -2px; border-width: 0 0 4px 4px; }
+    .tc-br { bottom: -2px; right: -2px; border-width: 0 4px 4px 0; }
+
+    .portal-box.active {
+      transform: scale(1) translateY(0);
+      opacity: 1;
+    }
+
+    /* =========================================================================
+       CONCEPT 2: 3D CARD FLIP & PANORAMIC EXPANSION
+       ========================================================================= */
+    .flip-box {
+      position: relative;
+      width: 680px;
+      background: #090b12;
+      border: 2px solid transparent;
+      background-image: linear-gradient(#090b12, #090b12), linear-gradient(180deg, #38bdf8, #4ade80);
+      background-origin: border-box;
+      background-clip: padding-box, border-box;
+      border-radius: 24px;
+      padding: 44px 50px;
+      text-align: center;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.9), 0 0 40px rgba(56, 189, 248, 0.35);
+      transform: rotateY(90deg) scale(0.8);
+      opacity: 0;
+      transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .flip-box.active {
+      transform: rotateY(0deg) scale(1);
+      opacity: 1;
+    }
+
+    /* =========================================================================
+       CONCEPT 3: DARK OBSIDIAN ENERGY CAPSULE (LASER SCANNER)
+       ========================================================================= */
+    .capsule-box {
+      position: relative;
+      width: 620px;
+      background: radial-gradient(circle at 50% 20%, #171b26 0%, #0c0e15 60%, #06070a 100%);
+      border: 2px solid rgba(0, 255, 136, 0.7);
+      border-radius: 40px;
+      padding: 46px 52px;
+      text-align: center;
+      box-shadow: 0 0 45px rgba(0, 255, 136, 0.35), inset 0 0 35px rgba(0, 145, 255, 0.2);
+      transform: translateY(80vh) scale(0.4);
+      opacity: 0;
+      transition: all 0.55s cubic-bezier(0.18, 1, 0.32, 1);
+      overflow: hidden;
+    }
+
+    /* Neon green scanning laser line sweeping down */
+    .laser-scanner-line {
+      position: absolute;
+      top: -20px;
+      left: 0;
+      width: 100%;
+      height: 4px;
+      background: linear-gradient(90deg, transparent, #00ff88, #ffffff, #00ff88, transparent);
+      box-shadow: 0 0 18px #00ff88, 0 0 30px #00ff88;
+      pointer-events: none;
+    }
+
+    @keyframes laserSweep {
+      0% { top: 0%; opacity: 0; }
+      15% { opacity: 1; }
+      85% { opacity: 1; }
+      100% { top: 100%; opacity: 0; }
+    }
+
+    .capsule-box.active {
+      transform: translateY(0) scale(1);
+      opacity: 1;
+    }
+
+    .capsule-box.active .laser-scanner-line {
+      animation: laserSweep 1.8s ease-in-out infinite;
+    }
+
+    /* Disintegration Particle Canvas */
+    #sparkCanvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 250;
+    }
+
+    /* =========================================================================
+       CONCEPT 4: SLIDING MECHANICAL BAY DOORS
+       ========================================================================= */
+    .doors-wrapper {
+      position: relative;
+      width: 720px;
+      overflow: hidden;
+      border-radius: 20px;
+      border: 2px solid #38bdf8;
+      box-shadow: 0 0 40px rgba(56, 189, 248, 0.4);
+      background: #090c16;
+    }
+
+    .door-panel-left, .door-panel-right {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 50%;
+      background: #0f172a;
+      border: 1px solid #334155;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.6s cubic-bezier(0.77, 0, 0.175, 1);
+    }
+    .door-panel-left { left: 0; border-right: 2px solid #38bdf8; }
+    .door-panel-right { right: 0; border-left: 2px solid #38bdf8; }
+
+    .doors-wrapper.opened .door-panel-left {
+      transform: translateX(-101%);
+    }
+    .doors-wrapper.opened .door-panel-right {
+      transform: translateX(101%);
+    }
+
+    .doors-inner-content {
+      padding: 44px 50px;
+      text-align: center;
+    }
+
+    /* =========================================================================
+       CONCEPT 5: OMNITRIX / REACTOR ROTARY DIAL
+       ========================================================================= */
+    .omnitrix-box {
+      position: relative;
+      width: 640px;
+      background: #08090f;
+      border: 3px solid #22c55e;
+      border-radius: 28px;
+      padding: 46px 52px;
+      text-align: center;
+      box-shadow: 0 0 50px rgba(34, 197, 94, 0.45), inset 0 0 35px rgba(34, 197, 94, 0.2);
+      transform: scale(0.3) rotate(-90deg);
+      opacity: 0;
+      transition: all 0.5s cubic-bezier(0.2, 1.2, 0.4, 1);
+    }
+
+    .rotary-ring {
+      position: absolute;
+      top: -30px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      border: 3px dashed #4ade80;
+      animation: spinRing 6s linear infinite;
+    }
+
+    @keyframes spinRing {
+      from { transform: translateX(-50%) rotate(0deg); }
+      to { transform: translateX(-50%) rotate(360deg); }
+    }
+
+    .omnitrix-box.active {
+      transform: scale(1) rotate(0deg);
+      opacity: 1;
+    }
+
+    /* =========================================================================
+       CONCEPT 6: MINIMALIST LIQUID AURORA MODAL
+       ========================================================================= */
+    .aurora-box {
+      position: relative;
+      width: 640px;
+      background: #080a0f;
+      border-radius: 20px;
+      padding: 44px 50px;
+      text-align: center;
+      transform: translateY(30px) scale(0.96);
+      opacity: 0;
+      transition: all 0.35s ease;
+      
+      /* Liquid gradient animated border */
+      border: 2px solid transparent;
+      background-image: linear-gradient(#080a0f, #080a0f), linear-gradient(135deg, #0284c7, #10b981, #a855f7, #0284c7);
+      background-origin: border-box;
+      background-clip: padding-box, border-box;
+      background-size: 300% 300%;
+      animation: auroraBorderMove 5s ease infinite;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8), 0 0 30px rgba(2, 132, 199, 0.3);
+    }
+
+    @keyframes auroraBorderMove {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .aurora-box.active {
+      transform: translateY(0) scale(1);
+      opacity: 1;
+    }
+
+  </style>
+</head>
+<body>
+
+  <!-- ==================== TOP CONCEPT SWITCHER ==================== -->
+  <div class="concept-switcher-bar">
+    <div class="switcher-title">
+      <span>⚡ CHOOSE ANIMATION CONCEPT:</span>
+    </div>
+    <div class="concept-pills">
+      <button class="concept-pill-btn active" onclick="switchConcept('portal')">🌌 1. Cyber Portal</button>
+      <button class="concept-pill-btn" onclick="switchConcept('flip')">🎴 2. 3D Card Flip</button>
+      <button class="concept-pill-btn" onclick="switchConcept('capsule')">🔮 3. Obsidian Capsule</button>
+      <button class="concept-pill-btn" onclick="switchConcept('doors')">🚪 4. Sliding Bay Doors</button>
+      <button class="concept-pill-btn" onclick="switchConcept('omnitrix')">⌚ 5. Omnitrix Dial</button>
+      <button class="concept-pill-btn" onclick="switchConcept('aurora')">✨ 6. Liquid Aurora</button>
+      <button class="concept-pill-btn" onclick="window.location.href='skilleareum.html'" style="border-color:#38bdf8;color:#38bdf8;">🫧 View Soap Bubble</button>
+    </div>
+  </div>
+
+  <div class="concept-banner" id="conceptBannerText">
+    <span>Active Mode: <b id="bannerConceptName">1. Holographic Cyber-Portal</b> — <i>Touch any box below to see it warp open!</i></span>
+    <span style="color:#64748b;font-size:11px;">Press <b>ESC</b> or <b>✕</b> to close and see the reverse burst effect</span>
+  </div>
+
+  <!-- ==================== PAGE HEADER ==================== -->
+  <header>
+    <a href="index.html" class="brand-logo">
+      <span class="brand-name">SKILLEAREUM LAB</span>
+    </a>
+    <nav>
+      <ul class="nav-links">
+        <li><a href="#" class="nav-link active">HOME</a></li>
+        <li><a href="#" class="nav-link">ABOUT US</a></li>
+        <li><a href="#" class="nav-link">COMMUNITY</a></li>
+        <li><a href="#" class="nav-link">WHITEPAPER</a></li>
+        <li><a href="#" class="nav-link">CONTACT US</a></li>
+      </ul>
+    </nav>
+    <div>
+      <span style="font-size:12px;color:#94a3b8;">💡 Click any card below to launch!</span>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN 3 CARDS ==================== -->
+  <main>
+    <h1 class="section-title">
+      FAAI / Skilleareum. Ai - Three Transformative Programs
+    </h1>
+
+    <div class="cards-grid" id="mainCardsGrid">
+      <!-- Card 1 -->
+      <div class="program-card" onclick="triggerActiveAnimation('psychometric', 0)">
+        <div class="card-content-wrap">
+          <h2 class="card-title">Psychometric<br>Assesment</h2>
+          <div class="card-img-wrap">
+            <img src="card_img_brain.png" alt="Brain Bulb" class="card-art-img" />
+          </div>
+        </div>
+        <div class="card-hint-pill">✨ TOUCH TO ACTIVATE</div>
+      </div>
+
+      <!-- Card 2 -->
+      <div class="program-card" onclick="triggerActiveAnimation('genetic', 1)">
+        <div class="card-content-wrap">
+          <h2 class="card-title">Genetic precision<br>coaching</h2>
+          <div class="card-img-wrap">
+            <img src="card_img_dna.png" alt="DNA Helix" class="card-art-img" style="filter: drop-shadow(0 0 10px rgba(56,189,248,0.4));" />
+          </div>
+        </div>
+        <div class="card-hint-pill">✨ TOUCH TO ACTIVATE</div>
+      </div>
+
+      <!-- Card 3 -->
+      <div class="program-card" onclick="triggerActiveAnimation('vocational', 2)">
+        <div class="card-content-wrap">
+          <h2 class="card-title">Vocational and<br>industrial ready<br>course</h2>
+          <div class="card-img-wrap">
+            <img src="card_img_cap.png" alt="Graduation Cap" class="card-art-img" style="filter: drop-shadow(0 0 10px rgba(74,222,128,0.4));" />
+          </div>
+        </div>
+        <div class="card-hint-pill">✨ TOUCH TO ACTIVATE</div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ==================== UNIFIED MODAL OVERLAYS ==================== -->
+  <div class="ideas-overlay" id="ideasOverlay" onclick="handleOverlayClose(event)">
+
+    <!-- CONCEPT 1: HOLOGRAPHIC CYBER-PORTAL -->
+    <div class="portal-box" id="box-portal" style="display:none;">
+      <div class="tech-corner tc-tl"></div>
+      <div class="tech-corner tc-tr"></div>
+      <div class="tech-corner tc-bl"></div>
+      <div class="tech-corner tc-br"></div>
+      <button class="close-circle-btn" onclick="closeActiveModal()">✕</button>
+      <div id="content-portal"></div>
+    </div>
+
+    <!-- CONCEPT 2: 3D CARD FLIP -->
+    <div class="flip-box" id="box-flip" style="display:none;">
+      <button class="close-circle-btn" onclick="closeActiveModal()">✕</button>
+      <div id="content-flip"></div>
+    </div>
+
+    <!-- CONCEPT 3: OBSIDIAN CAPSULE -->
+    <div class="capsule-box" id="box-capsule" style="display:none;">
+      <div class="laser-scanner-line"></div>
+      <button class="close-circle-btn" onclick="closeActiveModal()">✕</button>
+      <div id="content-capsule"></div>
+    </div>
+
+    <!-- CONCEPT 4: SLIDING BAY DOORS -->
+    <div class="doors-wrapper" id="box-doors" style="display:none;">
+      <div class="door-panel-left"><span style="color:#64748b;font-weight:900;">◀ LOCK 01</span></div>
+      <div class="door-panel-right"><span style="color:#64748b;font-weight:900;">LOCK 02 ▶</span></div>
+      <div class="doors-inner-content">
+        <button class="close-circle-btn" onclick="closeActiveModal()">✕</button>
+        <div id="content-doors"></div>
+      </div>
+    </div>
+
+    <!-- CONCEPT 5: OMNITRIX ROTARY DIAL -->
+    <div class="omnitrix-box" id="box-omnitrix" style="display:none;">
+      <div class="rotary-ring"></div>
+      <button class="close-circle-btn" onclick="closeActiveModal()">✕</button>
+      <div id="content-omnitrix"></div>
+    </div>
+
+    <!-- CONCEPT 6: LIQUID AURORA -->
+    <div class="aurora-box" id="box-aurora" style="display:none;">
+      <button class="close-circle-btn" onclick="closeActiveModal()">✕</button>
+      <div id="content-aurora"></div>
+    </div>
+
+  </div>
+
+  <canvas id="sparkCanvas"></canvas>
+
+  <script>
+    const PROGRAM_DATA = {
+      psychometric: {
+        badge: "🧠 COGNITIVE & EMOTIONAL INTELLIGENCE",
+        title: "Psychometric Assessment",
+        subtitle: "Deep neuro-psychological profiling to unlock your innate learning style and cognitive superpowers.",
+        features: [
+          { bold: "Cognitive Strengths Matrix:", desc: "Maps spatial, analytical, creative, and logic faculties using gamified micro-tasks." },
+          { bold: "Focus & Resilience Diagnostics:", desc: "Tracks endurance under difficulty and personal attention cycles." },
+          { bold: "Personalized AI Mentor Matching:", desc: "Pairs students with their optimal AI guide (Ben 10, Ash, Bheem, Jackie Chan)." },
+          { bold: "Future Career Forecasting:", desc: "Connects early passions with emerging 2030+ AI & technology disciplines." }
+        ],
+        btnText: "Take Free Psychometric Quiz ➔"
+      },
+      genetic: {
+        badge: "🧬 BIOLOGY-INFORMED LEARNING",
+        title: "Genetic Precision Coaching",
+        subtitle: "Hyper-tailored mentorship synchronized with your biological rhythms and peak alertness states.",
+        features: [
+          { bold: "Circadian Rhythm Optimization:", desc: "Pins intensive coding and math sprints to your natural peak energy windows." },
+          { bold: "Neuro-Adaptive Pacing:", desc: "Dynamically regulates study intervals to eliminate mental fatigue and burnout." },
+          { bold: "Dopamine-Engineered Streaks:", desc: "Builds permanent study habits via gamified battery recharges and spark gems." },
+          { bold: "Holistic Mind-Body Vitality:", desc: "Synergizes deep sleep hygiene and physical movement for maximum retention." }
+        ],
+        btnText: "Explore Precision Coaching ➔"
+      },
+      vocational: {
+        badge: "⚙️ DIRECT-TO-INDUSTRY SKILLS",
+        title: "Vocational & Industrial Ready Course",
+        subtitle: "Empowering next-gen learners with hands-on AI tools, automation, robotics, and real jobs.",
+        features: [
+          { bold: "Real-World AI Workflows:", desc: "Master prompt engineering, computer vision, data analysis, and autonomous agents." },
+          { bold: "Industrial Sandbox Labs:", desc: "Simulate smart manufacturing, IoT robotics, and automated drone farming systems." },
+          { bold: "Verified Portfolio Projects:", desc: "Graduate with 5 deployed live cloud projects and verifiable GitHub credentials." },
+          { bold: "Direct Enterprise Bridge:", desc: "Guaranteed mentorship pathways connecting students to regional tech internships." }
+        ],
+        btnText: "Enroll in Vocational Track ➔"
+      }
+    };
+
+    let activeConcept = 'portal'; // 'portal', 'flip', 'capsule', 'doors', 'omnitrix', 'aurora'
+    let isModalOpen = false;
+
+    // Switch between the 6 concepts
+    function switchConcept(conceptKey) {
+      activeConcept = conceptKey;
+      document.querySelectorAll('.concept-pill-btn').forEach(btn => btn.classList.remove('active'));
+      const activeBtn = Array.from(document.querySelectorAll('.concept-pill-btn')).find(b => b.getAttribute('onclick')?.includes(conceptKey));
+      if (activeBtn) activeBtn.classList.add('active');
+
+      const names = {
+        portal: "1. Holographic Cyber-Portal (Sci-Fi Hologram)",
+        flip: "2. 3D Card Flip & Spatial Expansion",
+        capsule: "3. Dark Obsidian Capsule (Laser Scanner & Sparks)",
+        doors: "4. Sliding Mechanical Bay Doors (Split Reveal)",
+        omnitrix: "5. Omnitrix / Arc Reactor Dial Hologram",
+        aurora: "6. Minimalist Liquid Aurora Modal (Ultra-Clean)"
+      };
+
+      document.getElementById('bannerConceptName').textContent = names[conceptKey] || conceptKey;
+    }
+
+    // Trigger current active animation
+    function triggerActiveAnimation(programKey, cardIndex) {
+      if (isModalOpen) return;
+      isModalOpen = true;
+
+      const data = PROGRAM_DATA[programKey];
+      const overlay = document.getElementById('ideasOverlay');
+      overlay.classList.add('active');
+
+      // Hide all concept boxes
+      ['portal', 'flip', 'capsule', 'doors', 'omnitrix', 'aurora'].forEach(k => {
+        const el = document.getElementById(`box-${k}`);
+        if (el) {
+          el.style.display = 'none';
+          el.classList.remove('active', 'opened');
+        }
+      });
+
+      // Target current active box
+      const targetBox = document.getElementById(`box-${activeConcept}`);
+      const contentContainer = document.getElementById(`content-${activeConcept}`);
+
+      // Populate content
+      let featuresHtml = '';
+      data.features.forEach(f => {
+        featuresHtml += `
+          <li class="popup-feature-item">
+            <span style="color:#22c55e;">✔</span>
+            <span><b>${f.bold}</b> ${f.desc}</span>
+          </li>
+        `;
+      });
+
+      contentContainer.innerHTML = `
+        <div class="popup-badge">${data.badge}</div>
+        <h2 class="popup-title">${data.title}</h2>
+        <p class="popup-subtitle">${data.subtitle}</p>
+        <ul class="popup-features">
+          ${featuresHtml}
+        </ul>
+        <button class="popup-action-btn" onclick="closeActiveModal()">
+          ${data.btnText}
+        </button>
+      `;
+
+      targetBox.style.display = 'block';
+      void targetBox.offsetWidth; // force reflow
+
+      // Trigger specific animation
+      if (activeConcept === 'doors') {
+        setTimeout(() => targetBox.classList.add('opened'), 100);
+      } else {
+        setTimeout(() => targetBox.classList.add('active'), 50);
+      }
+
+      playSfxForConcept(activeConcept, 'open');
+    }
+
+    // Close the modal with reverse animation / sparks
+    function closeActiveModal() {
+      if (!isModalOpen) return;
+      const targetBox = document.getElementById(`box-${activeConcept}`);
+      
+      playSfxForConcept(activeConcept, 'close');
+
+      // If capsule mode, spawn spark explosion!
+      if (activeConcept === 'capsule') {
+        const rect = targetBox.getBoundingClientRect();
+        spawnSparks(rect.left + rect.width / 2, rect.top + rect.height / 2);
+      }
+
+      targetBox.classList.remove('active', 'opened');
+
+      setTimeout(() => {
+        const overlay = document.getElementById('ideasOverlay');
+        overlay.classList.remove('active');
+        targetBox.style.display = 'none';
+        isModalOpen = false;
+      }, 350);
+    }
+
+    function handleOverlayClose(e) {
+      if (e.target.id === 'ideasOverlay') {
+        closeActiveModal();
+      }
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && isModalOpen) {
+        closeActiveModal();
+      }
+    });
+
+    // Synthesize futuristic audio effects
+    let audioCtx = null;
+    function getAudioContext() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+
+    function playSfxForConcept(concept, action) {
+      try {
+        const ctx = getAudioContext();
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+
+        if (concept === 'portal') {
+          // Sci-fi laser warp
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(action === 'open' ? 220 : 680, now);
+          osc.frequency.exponentialRampToValueAtTime(action === 'open' ? 740 : 180, now + 0.22);
+          gain.gain.setValueAtTime(0.2, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.23);
+        } else if (concept === 'doors') {
+          // Pneumatic hiss
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(120, now);
+          osc.frequency.linearRampToValueAtTime(80, now + 0.3);
+          gain.gain.setValueAtTime(0.3, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+        } else if (concept === 'capsule') {
+          // Electrical spark / plasma pop
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(action === 'open' ? 440 : 880, now);
+          osc.frequency.exponentialRampToValueAtTime(action === 'open' ? 880 : 110, now + 0.18);
+          gain.gain.setValueAtTime(0.25, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+        } else {
+          // Clean futuristic chime
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(action === 'open' ? 520 : 380, now);
+          osc.frequency.exponentialRampToValueAtTime(action === 'open' ? 780 : 220, now + 0.15);
+          gain.gain.setValueAtTime(0.2, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+        }
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.36);
+      } catch (e) {}
+    }
+
+    // Spark Particles for Concept 3 (Obsidian Capsule)
+    const sCanvas = document.getElementById('sparkCanvas');
+    const sCtx = sCanvas.getContext('2d');
+    let sparks = [];
+
+    function resizeSparkCanvas() {
+      sCanvas.width = window.innerWidth;
+      sCanvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeSparkCanvas);
+    resizeSparkCanvas();
+
+    function spawnSparks(x, y) {
+      sparks = [];
+      for (let i = 0; i < 45; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 3 + Math.random() * 8;
+        sparks.push({
+          x: x,
+          y: y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          color: Math.random() > 0.5 ? '#00ff88' : '#38bdf8',
+          alpha: 1,
+          size: 2 + Math.random() * 3
+        });
+      }
+      animateSparks();
+    }
+
+    function animateSparks() {
+      sCtx.clearRect(0, 0, sCanvas.width, sCanvas.height);
+      let alive = 0;
+      sparks.forEach(p => {
+        if (p.alpha > 0.02) {
+          alive++;
+          p.x += p.vx;
+          p.y += p.vy;
+          p.alpha -= 0.035;
+          sCtx.save();
+          sCtx.globalAlpha = p.alpha;
+          sCtx.fillStyle = p.color;
+          sCtx.shadowBlur = 8;
+          sCtx.shadowColor = p.color;
+          sCtx.beginPath();
+          sCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          sCtx.fill();
+          sCtx.restore();
+        }
+      });
+      if (alive > 0) requestAnimationFrame(animateSparks);
+    }
+
+    // Check URL query param e.g. ?mode=flip or ?mode=doors
+    window.addEventListener('DOMContentLoaded', () => {
+      const params = new URLSearchParams(window.location.search);
+      const mode = params.get('mode');
+      if (mode && ['portal', 'flip', 'capsule', 'doors', 'omnitrix', 'aurora'].includes(mode)) {
+        switchConcept(mode);
+      }
+    });
+  </script>
+</body>
+</html>

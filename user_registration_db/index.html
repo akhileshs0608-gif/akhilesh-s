@@ -1,0 +1,2780 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>First AI Academy (FAAI)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=ADLaM+Display&family=Andada+Pro:wght@500;700&family=Angkor&family=Anta&family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: #000000;
+      color: #ffffff;
+      font-family: 'Inter', sans-serif;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    .stage-viewport {
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #000000;
+      position: relative;
+    }
+
+    .figma-frame {
+      width: 1366px;
+      height: 763px;
+      position: relative;
+      display: none;
+      overflow: hidden;
+      background-size: 100% 100%;
+      background-position: center;
+      background-repeat: no-repeat;
+      box-shadow: 0 0 60px rgba(0,0,0,0.95);
+    }
+    .figma-frame.active {
+      display: block;
+    }
+
+    /* Invisible clickable hotspots directly over your exact Figma buttons! */
+    .hotspot {
+      position: absolute;
+      cursor: pointer;
+      border-radius: 12px;
+      transition: box-shadow 0.2s;
+    }
+    .hotspot:hover {
+      box-shadow: 0 0 18px rgba(34, 211, 238, 0.55);
+    }
+
+    /* Real Typeable Input Boxes placed at the EXACT coordinates of your Figma drawn boxes! */
+    .figma-real-input {
+      position: absolute;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: #ffffff;
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 0 14px;
+      border-radius: 15px;
+      user-select: text;
+    }
+    .figma-real-input::placeholder {
+      color: rgba(255, 255, 255, 0.35);
+      font-weight: 400;
+    }
+    .figma-real-input:focus {
+      box-shadow: 0 0 14px rgba(34, 211, 238, 0.75);
+      background: rgba(10, 5, 25, 0.45);
+    }
+
+    .db-toast {
+      position: absolute;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 10px 22px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 700;
+      z-index: 200;
+      display: none;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.7);
+    }
+    .db-toast.ok {
+      display: block;
+      background: rgba(16, 185, 129, 0.95);
+      border: 2px solid #a7f3d0;
+      color: #022c22;
+    }
+    .db-toast.err {
+      display: block;
+      background: rgba(239, 68, 68, 0.95);
+      border: 2px solid #fecaca;
+      color: #ffffff;
+    }
+
+    /* ================= SCREEN 4: CLEAN NON-BLOCKING MENTOR DIALOGUE BAR ================= */
+    .mentor-char-hotspot {
+      position: absolute;
+      cursor: pointer;
+      border-radius: 24px;
+      transition: all 0.25s ease;
+      border: 3px solid transparent;
+    }
+    .mentor-char-hotspot:hover {
+      box-shadow: 0 0 25px rgba(34, 211, 238, 0.55);
+      background: rgba(255, 255, 255, 0.04);
+    }
+    .mentor-char-hotspot.selected-char {
+      border-color: #4ade80;
+      box-shadow: 0 0 32px rgba(74, 222, 128, 0.8), inset 0 0 20px rgba(74, 222, 128, 0.25);
+      background: rgba(74, 222, 128, 0.08);
+    }
+
+    /* Sleek Bottom Bar below all 4 characters so NONE of the 4 characters are ever blocked! */
+    .mentor-bottom-dialogue-bar {
+      position: absolute;
+      left: 36px;
+      right: 36px;
+      bottom: -140px;
+      height: 86px;
+      background: rgba(10, 5, 28, 0.96);
+      border: 3px solid #4ade80;
+      border-radius: 24px;
+      padding: 10px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      box-shadow: 0 -8px 35px rgba(0, 0, 0, 0.9), 0 0 25px rgba(74, 222, 128, 0.45);
+      transition: bottom 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 90;
+      backdrop-filter: blur(12px);
+    }
+    .mentor-bottom-dialogue-bar.open {
+      bottom: 10px;
+    }
+
+    .start-journey-cta {
+      padding: 14px 32px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #22c55e, #4ade80);
+      color: #052e16;
+      font-family: 'Angkor', serif;
+      font-size: 18px;
+      border: 3px solid #ffffff;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 0 24px rgba(74, 222, 128, 0.85);
+      transition: transform 0.2s;
+    }
+    .start-journey-cta:hover { transform: scale(1.05); }
+
+    /* ===================================================================== */
+    /* SCREEN 5: FULLSCREEN CUSTOM ANGRY-BIRDS STYLE STUDY ROADMAP           */
+    /* ===================================================================== */
+    #frame-map {
+      background-image: url('clean_study_map_bg.png');
+      background-size: 100% 100%;
+    }
+
+    /* Top-Left Parchment Banners (Just like Heart & Gems in Angry Birds!) */
+    .ab-topleft-hud {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      z-index: 30;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .parchment-tag {
+      background: linear-gradient(180deg, #f5e6c8 0%, #e2c999 100%);
+      border: 3px solid #5c3a21;
+      border-radius: 12px 20px 16px 12px;
+      padding: 6px 18px 6px 52px;
+      position: relative;
+      color: #134e4a;
+      font-family: 'ADLaM Display', cursive;
+      font-size: 23px;
+      font-weight: 900;
+      box-shadow: 0 6px 14px rgba(0,0,0,0.6);
+      min-width: 185px;
+    }
+    .parchment-icon {
+      position: absolute;
+      left: -8px;
+      top: -6px;
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      filter: drop-shadow(0 4px 6px rgba(0,0,0,0.5));
+    }
+
+    /* Top-Center Syllabus Topic Banner */
+    .map-syllabus-pill {
+      position: absolute;
+      top: 18px;
+      left: 250px;
+      z-index: 30;
+      background: rgba(25, 14, 58, 0.88);
+      border: 3px solid #fbbf24;
+      border-radius: 999px;
+      padding: 8px 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.65);
+    }
+    .map-syllabus-pill select {
+      background: transparent;
+      color: #fef08a;
+      font-family: 'ADLaM Display', cursive;
+      font-size: 16px;
+      border: none;
+      outline: none;
+      cursor: pointer;
+    }
+    .map-syllabus-pill select option {
+      background: #1e1b4b;
+      color: #fff;
+    }
+
+    /* Top-Right Round Golden Arena / Daily Mock Test Button (Like top-right colosseum icon in Angry Birds!) */
+    .ab-round-corner-btn {
+      position: absolute;
+      width: 82px;
+      height: 82px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #fde047 0%, #f59e0b 65%, #b45309 100%);
+      border: 4px solid #fef08a;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.75);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 35;
+      color: #451a03;
+      font-weight: 900;
+      transition: transform 0.2s;
+    }
+    .ab-round-corner-btn:hover { transform: scale(1.1); }
+
+    /* Era Region Floating Badges along the Canyon */
+    .era-floating-label {
+      position: absolute;
+      background: rgba(15, 7, 38, 0.82);
+      border: 2px solid #fde047;
+      color: #fef08a;
+      padding: 4px 14px;
+      border-radius: 999px;
+      font-family: 'ADLaM Display', cursive;
+      font-size: 13px;
+      letter-spacing: 0.5px;
+      z-index: 15;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.6);
+    }
+
+    /* 3D Isometric Pedestal Level Nodes (Just like 36, 37, 38, 39, 41, 42, 43, 44 in Angry Birds!) */
+    .iso-node {
+      position: absolute;
+      width: 74px;
+      height: 64px;
+      cursor: pointer;
+      z-index: 25;
+      transition: transform 0.2s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .iso-node:hover {
+      transform: translateY(-6px) scale(1.12);
+      z-index: 45;
+    }
+
+    /* 3D Golden Pedestal Base (Completed / Unlocked Stages) */
+    .iso-disc {
+      width: 70px;
+      height: 54px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 40% 35%, #fef08a 0%, #f59e0b 65%, #b45309 100%);
+      border: 3px solid #ffffff;
+      box-shadow: 0 10px 0 #92400e, 0 16px 20px rgba(0,0,0,0.75);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+    /* Stone Grey 3D Pedestal (Upcoming Stages like 41, 42, 43, 44 in Angry Birds!) */
+    .iso-node.stone .iso-disc {
+      background: radial-gradient(circle at 40% 35%, #e2e8f0 0%, #94a3b8 65%, #475569 100%);
+      border-color: #cbd5e1;
+      box-shadow: 0 10px 0 #334155, 0 16px 20px rgba(0,0,0,0.75);
+    }
+    /* Orange Time-Bridge Recall Stages (2 Recall Stages between each Era!) */
+    .iso-node.recall .iso-disc {
+      background: radial-gradient(circle at 40% 35%, #fed7aa 0%, #ea580c 65%, #9a3412 100%);
+      border-color: #ffedd5;
+      box-shadow: 0 10px 0 #7c2d12, 0 16px 20px rgba(0,0,0,0.75);
+    }
+    /* Big Boss Viva Shrine Pedestal (Like ornate stone shrine node 43 in Angry Birds!) */
+    .iso-node.boss-shrine .iso-disc {
+      width: 84px;
+      height: 66px;
+      background: radial-gradient(circle at 40% 35%, #bbf7d0 0%, #22c55e 65%, #15803d 100%);
+      border: 4px solid #fef08a;
+      box-shadow: 0 11px 0 #14532d, 0 0 28px rgba(74, 222, 128, 0.9), 0 18px 24px rgba(0,0,0,0.8);
+    }
+
+    /* 3 Golden Stars Arc above Completed Nodes */
+    .iso-stars {
+      position: absolute;
+      top: -22px;
+      font-size: 18px;
+      filter: drop-shadow(0 3px 3px rgba(0,0,0,0.85));
+      white-space: nowrap;
+      pointer-events: none;
+    }
+    .iso-num {
+      font-family: 'ADLaM Display', cursive;
+      font-size: 21px;
+      font-weight: 900;
+      color: #ffffff;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.9), 0 -1px 0 #000;
+      line-height: 1;
+    }
+    .iso-node.stone .iso-num {
+      color: #f8fafc;
+    }
+    .iso-caption {
+      position: absolute;
+      bottom: -24px;
+      background: rgba(11, 5, 28, 0.88);
+      border: 1px solid rgba(253, 224, 71, 0.55);
+      color: #fef08a;
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 8px;
+      white-space: nowrap;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.7);
+    }
+
+    /* Chosen Cartoon Character Sitting Directly on the Active Pedestal with a Golden Crown! */
+    .hero-on-pedestal {
+      position: absolute;
+      width: 96px;
+      height: 125px;
+      z-index: 38;
+      pointer-events: none;
+      transition: left 0.45s cubic-bezier(0.22, 1, 0.36, 1), top 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .hero-crown {
+      font-size: 24px;
+      margin-bottom: -10px;
+      z-index: 2;
+      filter: drop-shadow(0 2px 4px #000);
+    }
+    .hero-on-pedestal img {
+      width: 92px;
+      height: 108px;
+      object-fit: contain;
+      filter: drop-shadow(0 0 10px rgba(255,255,255,0.7)) drop-shadow(0 8px 12px rgba(0,0,0,0.85));
+    }
+
+    /* Side Interactive Mentor Companion Bubble on the Map (Bottom-Center / Side like a game dialogue bar) */
+    .map-mentor-bar {
+      position: absolute;
+      bottom: 16px;
+      left: 118px;
+      right: 118px;
+      height: 82px;
+      background: rgba(14, 7, 38, 0.92);
+      border: 3px solid #4ade80;
+      border-radius: 24px;
+      padding: 10px 20px;
+      z-index: 32;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+      backdrop-filter: blur(8px);
+    }
+
+    /* Popup Modal when a Student Clicks ANY Stage or Boss Viva Node on the Map! */
+    .stage-modal-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(6, 3, 18, 0.78);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(6px);
+    }
+    .stage-modal-backdrop.open {
+      display: flex;
+    }
+    .stage-modal-card {
+      width: 980px;
+      max-height: 715px;
+      background: linear-gradient(180deg, #1b0e3f 0%, #0d0622 100%);
+      border: 4px solid #4ade80;
+      border-radius: 26px;
+      padding: 16px 22px;
+      box-shadow: 0 25px 70px rgba(0,0,0,0.95), 0 0 40px rgba(74, 222, 128, 0.35);
+      display: grid;
+      grid-template-columns: 205px 1fr;
+      gap: 18px;
+      position: relative;
+      overflow-y: auto;
+    }
+
+    /* Animated Machine Working Visual Showcase Styles */
+    @keyframes spinGearCW { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @keyframes spinGearCCW { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
+    @keyframes pulseGlow { 0%, 100% { filter: drop-shadow(0 0 6px #fde047); transform: scale(1); } 50% { filter: drop-shadow(0 0 18px #22c55e); transform: scale(1.06); } }
+    @keyframes slideBeadDown { from { transform: translateY(-18px); } to { transform: translateY(4px); } }
+    @keyframes slideBeadUp { from { transform: translateY(18px); } to { transform: translateY(-4px); } }
+    @keyframes laserSweep { 0% { left: 5%; } 50% { left: 90%; } 100% { left: 5%; } }
+    @keyframes signalTravel { 0% { stroke-dashoffset: 160; } 100% { stroke-dashoffset: 0; } }
+
+    .machine-live-showcase {
+      display: none;
+      background: linear-gradient(135deg, #13092e 0%, #090418 100%);
+      border: 2px solid #4ade80;
+      border-radius: 14px;
+      padding: 10px 14px;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 14px;
+      align-items: center;
+      box-shadow: 0 0 25px rgba(74, 222, 128, 0.25);
+    }
+    .machine-live-showcase.active {
+      display: grid;
+    }
+    .machine-diagram-canvas {
+      background: #060312;
+      border: 2px solid #38bdf8;
+      border-radius: 12px;
+      height: 155px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .machine-side-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 12px;
+      line-height: 1.38;
+    }
+    .machine-step-pill {
+      background: rgba(30, 27, 75, 0.85);
+      border-left: 3px solid #4ade80;
+      padding: 5px 9px;
+      border-radius: 6px;
+      color: #e2e8f0;
+      font-weight: 600;
+    }
+
+    /* Live Database Table Modal */
+    .db-modal {
+      position: fixed;
+      inset: 30px;
+      background: rgba(9, 4, 24, 0.98);
+      border: 3px solid #22d3ee;
+      border-radius: 24px;
+      padding: 24px;
+      z-index: 10000;
+      display: none;
+      flex-direction: column;
+      overflow: auto;
+    }
+    .db-modal.open { display: flex; }
+    table.db-table { width: 100%; border-collapse: collapse; margin-top: 16px; font-size: 13px; }
+    table.db-table th, table.db-table td { border: 1px solid rgba(168,85,247,0.4); padding: 9px 12px; text-align: left; }
+    table.db-table th { background: rgba(34,211,238,0.18); color: #22d3ee; }
+  </style>
+</head>
+<body>
+
+  <div class="stage-viewport">
+
+    <!-- ======================================================================= -->
+    <!-- FRAME 1: EXACT FIGMA HOME PAGE (1366 x 763)                             -->
+    <!-- ======================================================================= -->
+    <div id="frame-home" class="figma-frame active" style="background-image: url('figma_screen1_home.png');">
+      <a href="skilleareum.html" style="position:absolute;top:20px;left:24px;background:linear-gradient(90deg,#0284c7,#10b981);color:#fff;border:1px solid #7dd3fc;padding:7px 16px;border-radius:14px;text-decoration:none;font-weight:800;font-size:12.5px;box-shadow:0 0 16px rgba(16,185,129,0.5);z-index:50;">🌐 Skilleareum Programs (Floating Bubble) ➔</a>
+      <a href="smartguard_monitor.html" style="position:absolute;top:20px;left:345px;background:linear-gradient(90deg,#dc2626,#f59e0b);color:#fff;border:1px solid #fca5a5;padding:7px 16px;border-radius:14px;text-decoration:none;font-weight:800;font-size:12.5px;box-shadow:0 0 16px rgba(239,68,68,0.5);z-index:50;">🛡️ SmartGuard AI Camera ➔</a>
+      <div class="hotspot" style="left:509px; top:85px; width:95px; height:45px;" onclick="goFrame('frame-home')" title="Home"></div>
+      <div class="hotspot" style="left:608px; top:85px; width:98px; height:45px;" onclick="goFrame('frame-map')" title="Study Roadmap"></div>
+      <div class="hotspot" style="left:714px; top:85px; width:118px; height:45px;" onclick="goFrame('frame-mentor')" title="Mentors"></div>
+      <div class="hotspot" style="left:862px; top:80px; width:160px; height:52px;" onclick="goFrame('frame-login')" title="LOGIN"></div>
+      <div class="hotspot" style="left:1059px; top:85px; width:245px; height:48px;" onclick="goFrame('frame-register')" title="create an account"></div>
+      <div class="hotspot" style="left:716px; top:577px; width:268px; height:45px;" onclick="handleStartJourneyClick()" title="Start your Journey"></div>
+    </div>
+
+    <!-- ======================================================================= -->
+    <!-- FRAME 2: EXACT FIGMA LOGIN PAGE + TYPEABLE INPUTS (1366 x 763)          -->
+    <!-- ======================================================================= -->
+    <div id="frame-login" class="figma-frame" style="background-image: url('figma_screen2_login.png');">
+      <div id="loginToast" class="db-toast"></div>
+      <button onclick="goFrame('frame-home')" style="position:absolute;top:20px;left:24px;background:rgba(0,0,0,0.7);color:#fff;border:1px solid #a855f7;padding:6px 14px;border-radius:14px;cursor:pointer;font-weight:700;">⬅ Home</button>
+
+      <form id="loginForm" onsubmit="handleLogin(event)">
+        <input type="text" id="loginUserId" class="figma-real-input" style="left:505px; top:265px; width:303px; height:33px;" placeholder="Type User ID or Email (e.g. rahul10)" required />
+        <input type="password" id="loginPassword" class="figma-real-input" style="left:505px; top:379px; width:303px; height:33px;" placeholder="Type Password (e.g. 123456)" required />
+        <button type="submit" class="hotspot" style="left:569px; top:494px; width:185px; height:37px; background:transparent; border:none;" title="LOGIN"></button>
+      </form>
+
+      <div style="position:absolute;left:505px;top:555px;width:303px;text-align:center;font-size:13px;color:#cbd5e1;">
+        New student? <span onclick="goFrame('frame-register')" style="color:#22d3ee;cursor:pointer;font-weight:700;text-decoration:underline;">Create An Account</span>
+      </div>
+    </div>
+
+    <!-- ======================================================================= -->
+    <!-- FRAME 3: EXACT FIGMA CREATE ACCOUNT PAGE + TYPEABLE INPUTS (1366 x 763) -->
+    <!-- ======================================================================= -->
+    <div id="frame-register" class="figma-frame" style="background-image: url('figma_screen3_register.png');">
+      <div id="regToast" class="db-toast"></div>
+      <button onclick="goFrame('frame-home')" style="position:absolute;top:20px;left:24px;background:rgba(0,0,0,0.7);color:#fff;border:1px solid #a855f7;padding:6px 14px;border-radius:14px;cursor:pointer;font-weight:700;">⬅ Home</button>
+
+      <form id="registerForm" onsubmit="handleRegister(event)">
+        <input type="text" id="regName" class="figma-real-input" style="left:497px; top:226px; width:303px; height:33px;" placeholder="Type Student Name (e.g. Rahul)" required />
+        <input type="text" id="regUserId" class="figma-real-input" style="left:497px; top:326px; width:303px; height:33px;" placeholder="Type User ID (e.g. rahul10)" required />
+        <input type="password" id="regPassword" class="figma-real-input" style="left:497px; top:430px; width:303px; height:33px;" placeholder="Type Password" required />
+        <input type="password" id="regConfirmPassword" class="figma-real-input" style="left:497px; top:523px; width:303px; height:33px;" placeholder="Confirm Password" required />
+        <button type="submit" class="hotspot" style="left:569px; top:591px; width:185px; height:37px; background:transparent; border:none;" title="CREATE"></button>
+      </form>
+
+      <div style="position:absolute;left:464px;top:670px;width:395px;text-align:center;font-size:13px;color:#cbd5e1;">
+        Already have an account? <span onclick="goFrame('frame-login')" style="color:#22d3ee;cursor:pointer;font-weight:700;text-decoration:underline;">LOGIN</span>
+      </div>
+    </div>
+
+    <!-- ======================================================================= -->
+    <!-- FRAME 4: EXACT FIGMA CHOOSE MENTOR PAGE + NON-BLOCKING DIALOGUE BAR     -->
+    <!-- ======================================================================= -->
+    <div id="frame-mentor" class="figma-frame" style="background-image: url('figma_screen4_mentor.png');">
+      <button onclick="goFrame('frame-home')" style="position:absolute;top:18px;left:22px;background:rgba(0,0,0,0.65);color:#fff;border:1px solid #a855f7;padding:6px 14px;border-radius:14px;cursor:pointer;font-weight:700;z-index:60;">⬅ Home</button>
+
+      <!-- Clickable Character Hotspots over your exact 4 Figma Characters (All 4 stay 100% visible!) -->
+      <div id="hotspot-ben10" class="mentor-char-hotspot" style="left:15px; top:110px; width:310px; height:565px;" onclick="selectCartoonMentor('ben10')"></div>
+      <div id="hotspot-ash" class="mentor-char-hotspot" style="left:345px; top:90px; width:330px; height:585px;" onclick="selectCartoonMentor('ash')"></div>
+      <div id="hotspot-bheem" class="mentor-char-hotspot" style="left:695px; top:100px; width:310px; height:575px;" onclick="selectCartoonMentor('bheem')"></div>
+      <div id="hotspot-jackie" class="mentor-char-hotspot" style="left:1025px; top:85px; width:325px; height:590px;" onclick="selectCartoonMentor('jackie')"></div>
+
+      <!-- SLEEK BOTTOM DIALOGUE BAR (Never blocks Jackie Chan or any character!) -->
+      <div id="mentorSidePopup" class="mentor-bottom-dialogue-bar">
+        <div style="display:flex;align-items:center;gap:14px;flex:1;">
+          <img id="popupMentorImg" src="ben10.png" alt="Mentor" style="height:66px;width:66px;object-fit:contain;background:rgba(255,255,255,0.12);border-radius:50%;border:3px solid #4ade80;padding:2px;" />
+          <div style="flex:1;">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:3px;">
+              <span id="popupMentorBadge" style="color:#4ade80;font-weight:900;font-size:15px;">🔊 BEN 10 — YOUR AI MENTOR</span>
+              <button onclick="speakCurrentMentorGreeting()" style="background:#16a34a;color:#fff;border:none;padding:3px 10px;border-radius:8px;cursor:pointer;font-size:11.5px;font-weight:800;">🔈 Replay Voice</button>
+              <button onclick="stopAiVoice()" style="background:#dc2626;color:#fff;border:none;padding:3px 10px;border-radius:8px;cursor:pointer;font-size:11.5px;font-weight:800;">⏹️ Stop Voice</button>
+            </div>
+            <div id="popupDialogueText" style="color:#ffffff;font-size:15px;font-weight:700;line-height:1.35;">
+              "It's Hero Time, Rahul! Let's dial up the Omnitrix and transform your brain with Old Tech, New Tech, and AI!"
+            </div>
+          </div>
+        </div>
+
+        <button class="start-journey-cta" onclick="enterAdventureMap()">
+          🚀 START JOURNEY
+        </button>
+      </div>
+    </div>
+
+    <!-- ======================================================================= -->
+    <!-- FRAME 5: CLEAN CUSTOM ANGRY-BIRDS STYLE STUDY ROADMAP (1366 x 763)      -->
+    <!-- ======================================================================= -->
+    <div id="frame-map" class="figma-frame">
+
+      <!-- 1. Top-Left Angry-Birds Style Parchment HUD (Battery Streak + Spark Gems) -->
+      <div class="ab-topleft-hud">
+        <div class="parchment-tag" style="cursor:pointer;" onclick="launchDailyMockTest()" title="Click to open Streak Calendar & Daily Mock Test">
+          <div class="parchment-icon" style="background:radial-gradient(circle,#ef4444,#991b1b);border:3px solid #fff;color:#fff;">⚡</div>
+          <span id="mapBattery">90%</span>
+          <span style="font-size:12px;color:#78350f;margin-left:4px;">📅 <b id="mapStreakDays">7d</b></span>
+        </div>
+        <div class="parchment-tag">
+          <div class="parchment-icon" style="background:radial-gradient(circle,#f472b6,#be185d);border:3px solid #fff;color:#fff;">💎</div>
+          <span id="mapGems">545</span>
+        </div>
+      </div>
+
+      <!-- 2. Top-Center Syllabus Topic Switcher -->
+      <div class="map-syllabus-pill">
+        <span style="color:#fde047;font-size:18px;">📜</span>
+        <select id="topicSelect" onchange="switchSyllabusTopic(this.value)">
+          <option value="1">SYLLABUS TOPIC 1: The Story of Computing (Era 1 Old Tech → Era 2 New Tech → Era 3 Future AI)</option>
+          <option value="2">SYLLABUS TOPIC 2: Communication & Connected World (Pigeons → Telegraph → Internet → AI Chatbots)</option>
+          <option value="3">SYLLABUS TOPIC 3: Seeing, Moving & Smart Helpers (Wheels → Digital Pixels → Smart Village AI)</option>
+          <option value="4">SYLLABUS TOPIC 4: Adapting Safely to the AI Future (Physical Locks → Passwords → AI Deepfakes)</option>
+        </select>
+      </div>
+
+      <!-- 3. Four Corner Round Golden Game Buttons (Exactly like Angry Birds Map Corners!) -->
+      <!-- SmartGuard AI Camera Proctor & Telegram Alert -->
+      <div class="ab-round-corner-btn" style="top: 16px; right: 164px;" onclick="window.location.href='smartguard_monitor.html'" title="Open SmartGuard AI Camera Student Proctor & Telegram Alert">
+        <span style="font-size:26px;">🛡️</span>
+        <span style="font-size:9.5px;text-align:center;line-height:1;">AI EYE<br/>PROCTOR</span>
+      </div>
+
+      <!-- Skilleareum Transformative Programs (Floating Bubble) -->
+      <div class="ab-round-corner-btn" style="top: 16px; right: 92px;" onclick="window.location.href='skilleareum.html'" title="Explore FAAI / Skilleareum Three Transformative Programs">
+        <span style="font-size:26px;">🌐</span>
+        <span style="font-size:9.5px;text-align:center;line-height:1;">PROGRAMS<br/>BUBBLE</span>
+      </div>
+
+      <!-- Top-Right: End-of-Day Daily Maintenance Mock Test Arena -->
+      <div class="ab-round-corner-btn" style="top: 16px; right: 20px;" onclick="launchDailyMockTest()" title="End-of-Day Daily Maintenance Mock Test">
+        <span style="font-size:28px;">🏛️</span>
+        <span style="font-size:10px;text-align:center;line-height:1;">DAILY<br/>MOCK</span>
+      </div>
+
+      <!-- Bottom-Left: Settings / Switch Mentor & DB Table -->
+      <div class="ab-round-corner-btn" style="bottom: 16px; left: 18px;" onclick="goFrame('frame-mentor')" title="Change Cartoon Mentor">
+        <span style="font-size:30px;">⚙️</span>
+        <span style="font-size:9.5px;">MENTOR</span>
+      </div>
+
+      <!-- Bottom-Right: Collectible Invention Cards Deck -->
+      <div class="ab-round-corner-btn" style="bottom: 16px; right: 20px;" onclick="showInventionCards()" title="Collectible Invention Cards">
+        <span style="font-size:28px;">🃏</span>
+        <span style="font-size:10px;">CARDS</span>
+      </div>
+
+      <!-- 4. Floating Era Zone Labels in the Twilight Canyon -->
+      <div class="era-floating-label" style="left: 70px; top: 175px;">🏛️ LEVEL 1 — ERA 1: OLD TECHNOLOGY</div>
+      <div class="era-floating-label" style="left: 525px; top: 385px; border-color:#38bdf8; color:#7dd3fc;">💻 LEVEL 2 — ERA 2: NEW TECHNOLOGY</div>
+      <div class="era-floating-label" style="left: 965px; top: 115px; border-color:#4ade80; color:#86efac;">🤖 LEVEL 3 — ERA 3: THE AI ERA</div>
+
+      <!-- 5. Smooth SVG Winding Path Curve Connecting All 15 Study Nodes Across the Canyon! -->
+      <svg width="1366" height="763" style="position:absolute;inset:0;pointer-events:none;z-index:10;">
+        <defs>
+          <filter id="pathGlow">
+            <feGaussianBlur stdDeviation="4" result="blur" />
+            <feMerge>
+              <feMergeNode in="blur" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+        </defs>
+        <!-- Outer Soft Glow of Winding Trail -->
+        <path
+          d="M 105 310 C 145 430, 210 430, 250 315 C 290 210, 355 170, 415 215 C 465 255, 455 370, 485 435 C 515 510, 560 575, 625 585 C 690 595, 745 555, 815 520 C 885 485, 955 445, 1005 375 C 1055 305, 1085 240, 1140 190 C 1185 150, 1230 140, 1275 130"
+          fill="none"
+          stroke="rgba(196, 181, 253, 0.38)"
+          stroke-width="10"
+          filter="url(#pathGlow)"
+        />
+        <!-- Crisp Winding Trail Line (Just like the Angry Birds white/lavender trail!) -->
+        <path
+          d="M 105 310 C 145 430, 210 430, 250 315 C 290 210, 355 170, 415 215 C 465 255, 455 370, 485 435 C 515 510, 560 575, 625 585 C 690 595, 745 555, 815 520 C 885 485, 955 445, 1005 375 C 1055 305, 1085 240, 1140 190 C 1185 150, 1230 140, 1275 130"
+          fill="none"
+          stroke="#e9d5ff"
+          stroke-width="3.5"
+        />
+      </svg>
+
+      <!-- 6. Chosen Cartoon Character with Golden Crown Standing Directly on Active Node! -->
+      <div id="heroOnMap" class="hero-on-pedestal" style="left: 588px; top: 470px;">
+        <div class="hero-crown">👑</div>
+        <img id="heroOnMapImg" src="ben10.png" alt="Mentor on Pedestal" />
+      </div>
+
+      <!-- 7. ALL STUDY ROADMAP NODES ALONG THE WINDING PATH -->
+
+      <!-- ==================== ERA 1: OLD TECH (Nodes 1 to 4) ==================== -->
+      <div class="iso-node" style="left: 68px; top: 278px;" onclick="openStageModal(this, '1', 'Era 1 • Stage 1: Ancient Abacus', 'Practical Quick Test: How did ancient people calculate big numbers on an Abacus before electricity?', 'By sliding wooden beads along rods!', 'quick')">
+        <div class="iso-stars">⭐⭐⭐</div>
+        <div class="iso-disc"><span class="iso-num">1</span></div>
+        <div class="iso-caption">Abacus</div>
+      </div>
+
+      <div class="iso-node" style="left: 212px; top: 285px;" onclick="openStageModal(this, '2', 'Era 1 • Stage 2: Babbage Gears', 'Practical Quick Test: What powered Charles Babbage’s mechanical computer before electricity?', 'Interlocking metal gears and hand cranks!', 'quick')">
+        <div class="iso-stars">⭐⭐⭐</div>
+        <div class="iso-disc"><span class="iso-num">2</span></div>
+        <div class="iso-caption">Babbage Gears</div>
+      </div>
+
+      <div class="iso-node" style="left: 378px; top: 185px;" onclick="openStageModal(this, '3', 'Era 1 • Stage 3: Giant ENIAC', 'Practical Quick Test: Why was the first electric computer (ENIAC) as big as a house?', 'Because it used 18,000 glass vacuum tubes!', 'quick')">
+        <div class="iso-stars">⭐⭐⭐</div>
+        <div class="iso-disc"><span class="iso-num">3</span></div>
+        <div class="iso-caption">Giant ENIAC</div>
+      </div>
+
+      <div class="iso-node boss-shrine" style="left: 438px; top: 315px;" onclick="openStageModal(this, 'V1', '👑 ERA 1 BOSS VIVA (Voice Note / Text)', 'ERA 1 VIVA QUESTION: Tell me in your own words via Voice Note or Typing—why couldn’t people carry the first computers in their school bags?', 'Because early computers weighed 30 tons, filled an entire room, and used thousands of hot glass bulbs!', 'viva')">
+        <div class="iso-stars">👑⭐⭐⭐</div>
+        <div class="iso-disc"><span class="iso-num">V1</span></div>
+        <div class="iso-caption">ERA 1 VIVA</div>
+      </div>
+
+      <!-- ==================== 2 RECALL STAGES (Era 1 -> Era 2 Bridge) ==================== -->
+      <div class="iso-node recall" style="left: 465px; top: 445px;" onclick="openStageModal(this, 'R1', '🔄 Recall Stage 1: Era 1 Memory Flashback', 'ERA 1 RECALL: Before we enter Era 2 New Tech, let’s recall—how did ENIAC read its instructions?', 'Through holes punched in paper punch-cards!', 'recall')">
+        <div class="iso-stars">⭐⭐⭐</div>
+        <div class="iso-disc"><span class="iso-num">R1</span></div>
+        <div class="iso-caption">Era 1 Recall</div>
+      </div>
+
+      <div class="iso-node recall" style="left: 520px; top: 535px;" onclick="openStageModal(this, 'R2', '🎯 Recall Stage 2: Era 1 Weak-Spot Booster', 'WEAK-SPOT BOOSTER: Let’s strengthen your Era 1 weak spot! How is an Abacus different from Babbage’s Gear Engine?', 'An Abacus is moved by human fingers, while Babbage’s machine used automatic gears!', 'recall')">
+        <div class="iso-stars">⭐⭐⭐</div>
+        <div class="iso-disc"><span class="iso-num">R2</span></div>
+        <div class="iso-caption">Weak Booster</div>
+      </div>
+
+      <!-- ==================== ERA 2: NEW TECH (Nodes 5 to 8) ==================== -->
+      <div class="iso-node" style="left: 598px; top: 555px;" onclick="openStageModal(this, '5', 'Era 2 • Stage 5: Silicon Microchips', 'Practical Quick Test: How did engineers shrink a room-sized computer into a mobile phone?', 'By putting millions of tiny switches onto a Silicon Microchip!', 'quick')">
+        <div class="iso-stars">⭐⭐☆</div>
+        <div class="iso-disc"><span class="iso-num">5</span></div>
+        <div class="iso-caption">Microchips</div>
+      </div>
+
+      <div class="iso-node stone" style="left: 715px; top: 540px;" onclick="openStageModal(this, '6', 'Era 2 • Stage 6: Input, CPU & Output', 'Practical Quick Test: When you type on a keyboard and see words on a screen, which is Input and which is Output?', 'The keyboard is Input, the CPU is the brain, and the screen is Output!', 'quick')">
+        <div class="iso-disc"><span class="iso-num">6</span></div>
+        <div class="iso-caption">CPU & Input</div>
+      </div>
+
+      <div class="iso-node stone" style="left: 825px; top: 485px;" onclick="openStageModal(this, '7', 'Era 2 • Stage 7: Internet & Wi-Fi', 'Practical Quick Test: How do messages travel from your mobile phone to a friend’s phone without wires?', 'Through invisible radio and Wi-Fi waves connected to the Internet!', 'quick')">
+        <div class="iso-disc"><span class="iso-num">7</span></div>
+        <div class="iso-caption">Internet/Wi-Fi</div>
+      </div>
+
+      <div class="iso-node boss-shrine" style="left: 938px; top: 410px;" onclick="openStageModal(this, 'V2', '👑 ERA 2 BOSS VIVA (Voice Note / Text)', 'ERA 2 VIVA QUESTION: Tell me via Voice Note or Typing—what is the difference between Hardware and Software? Give one example of each!', 'Hardware is the physical body we can touch like a keyboard, and Software is the apps and instructions inside!', 'viva')">
+        <div class="iso-stars">🎙️ BOSS</div>
+        <div class="iso-disc"><span class="iso-num">V2</span></div>
+        <div class="iso-caption">ERA 2 VIVA</div>
+      </div>
+
+      <!-- GLOWING DAILY SPARK TREASURE CHEST RIGHT NEXT TO SHRINE (Just like Angry Birds Chest after 43!) -->
+      <div class="iso-node" style="left: 1035px; top: 325px;" onclick="openDailySparkChest()" title="Daily Spark Mystery Chest (+50 Gems)">
+        <div class="iso-stars">✨DAILY✨</div>
+        <div class="iso-disc" style="background:radial-gradient(circle,#fef08a,#d97706);box-shadow:0 0 30px #facc15, 0 10px 0 #78350f;">
+          <span style="font-size:28px;">🧰</span>
+        </div>
+        <div class="iso-caption">Daily Spark Box</div>
+      </div>
+
+      <!-- ==================== 2 RECALL STAGES (Era 2 -> Era 3 Bridge) ==================== -->
+      <div class="iso-node recall" style="left: 1068px; top: 235px;" onclick="openStageModal(this, 'R3', '🔄 Recall Stage 3: Era 2 Memory Flashback', 'ERA 2 RECALL: Before entering Era 3 AI, how many tiny switches can fit on a modern Silicon Microchip?', 'Billions of tiny switches smaller than a fingernail!', 'recall')">
+        <div class="iso-disc"><span class="iso-num">R3</span></div>
+        <div class="iso-caption">Era 2 Recall</div>
+      </div>
+
+      <!-- ==================== ERA 3: FUTURE AI (Nodes 9 to Grand AI Viva) ==================== -->
+      <div class="iso-node stone" style="left: 1142px; top: 162px;" onclick="openStageModal(this, '9', 'Era 3 • Stage 9: Machine Learning & Data', 'Practical Quick Test: How does an AI Pet learn to recognize a mango vs an apple?', 'By learning patterns from hundreds of training example photos!', 'quick')">
+        <div class="iso-disc"><span class="iso-num">9</span></div>
+        <div class="iso-caption">Train AI Data</div>
+      </div>
+
+      <div class="iso-node boss-shrine" style="left: 1235px; top: 105px;" onclick="openStageModal(this, 'V3', '🏆 ERA 3 GRAND AI VIVA (Voice Note / Text)', 'GRAND AI VIVA: Tell me in your own words via Voice Note or Typing—how would you train an AI robot to help farmers or students in your village?', 'I would train the AI with photos of healthy and sick crops so its neural network can help farmers protect their harvest!', 'viva')">
+        <div class="iso-stars">🏆 GRAND</div>
+        <div class="iso-disc"><span class="iso-num">V3</span></div>
+        <div class="iso-caption">GRAND AI VIVA</div>
+      </div>
+
+      <!-- 8. Bottom Interactive Cartoon Mentor Companion Bar -->
+      <div class="map-mentor-bar">
+        <div style="display:flex;align-items:center;gap:14px;">
+          <img id="barMentorImg" src="ben10.png" alt="Mentor" style="height:64px;width:64px;object-fit:contain;background:rgba(255,255,255,0.1);border-radius:50%;border:2px solid #4ade80;" />
+          <div>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <span id="barMentorName" style="color:#4ade80;font-weight:900;font-size:14px;">🗣️ BEN 10 (AI MENTOR):</span>
+              <span style="font-size:12px;color:#86efac;">💪 Strong: <b id="barStrong">Abacus, ENIAC</b></span>
+              <span style="font-size:12px;color:#fca5a5;">🎯 Weak Focus: <b id="barWeak">Microchips, Hardware vs Software</b></span>
+            </div>
+            <div id="barMentorLine" style="font-size:13.5px;color:#ffffff;font-weight:700;margin-top:3px;">
+              "Click any golden pedestal on the winding path to take a Quick Test, Recall Stage, or Voice Note Boss Viva with me!"
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:8px;">
+          <button onclick="speakBarMentorLine()" style="background:#16a34a;color:#fff;border:2px solid #86efac;padding:8px 12px;border-radius:14px;font-weight:800;font-size:12px;cursor:pointer;">
+            🔈 Replay Voice
+          </button>
+          <button onclick="stopAiVoice()" style="background:#dc2626;color:#fff;border:2px solid #fca5a5;padding:8px 12px;border-radius:14px;font-weight:800;font-size:12px;cursor:pointer;">
+            ⏹️ Stop Voice
+          </button>
+          <button onclick="toggleDbModal()" style="background:#0284c7;color:#fff;border:2px solid #7dd3fc;padding:8px 14px;border-radius:14px;font-weight:800;font-size:12px;cursor:pointer;">
+            🗄️ user_registration DB
+          </button>
+        </div>
+      </div>
+
+      <!-- 9. STAGE / BOSS VIVA POPUP MODAL (Opens when clicking any Level Node on the Map!) -->
+      <div id="stageModal" class="stage-modal-backdrop">
+        <div class="stage-modal-card">
+          <!-- Left: Talking Cartoon Mentor -->
+          <div style="display:flex;flex-direction:column;align-items:center;justify-content:space-between;background:rgba(255,255,255,0.05);border-radius:22px;padding:14px;border:2px solid rgba(74,222,128,0.4);">
+            <span id="modalMentorName" style="color:#4ade80;font-weight:900;font-size:15px;">BEN 10</span>
+            <img id="modalMentorImg" src="ben10.png" alt="Mentor" style="height:210px;object-fit:contain;filter:drop-shadow(0 0 16px rgba(74,222,128,0.6));" />
+            <div style="display:flex;flex-direction:column;gap:6px;width:100%;">
+              <button onclick="speakModalQuestion()" style="width:100%;background:#0284c7;color:#fff;border:none;padding:8px;border-radius:10px;font-weight:800;font-size:12.5px;cursor:pointer;">
+                🔊 Replay English Voice
+              </button>
+              <button onclick="stopAiVoice()" style="width:100%;background:#dc2626;color:#fff;border:none;padding:8px;border-radius:10px;font-weight:800;font-size:12.5px;cursor:pointer;">
+                ⏹️ Stop AI Voice
+              </button>
+            </div>
+          </div>
+
+          <!-- Right: STEP 1 (TEACH LESSON FIRST) -> STEP 2 (QUICK TEST / VOICE VIVA) -->
+          <div style="display:flex;flex-direction:column;justify-content:space-between;gap:12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span id="modalStageTitle" style="color:#fde047;font-family:'ADLaM Display',cursive;font-size:19px;">Stage 1: Ancient Abacus</span>
+              <div style="display:flex;gap:8px;">
+                <span id="modalStepPill" style="background:#0284c7;color:#fff;padding:5px 12px;border-radius:999px;font-size:11.5px;font-weight:900;">📖 STEP 1: MENTOR LESSON</span>
+                <button onclick="closeStageModal()" style="background:#ef4444;color:#fff;border:none;padding:5px 12px;border-radius:10px;font-weight:800;cursor:pointer;">✖ Map</button>
+              </div>
+            </div>
+
+            <!-- ==================== STEP 1 VIEW: INTERACTIVE TEACHING LESSON ==================== -->
+            <div id="lessonTeachView" style="display:flex;flex-direction:column;gap:8px;flex:1;justify-content:space-between;">
+              <div style="background:#13092e;border:2px solid #4ade80;border-radius:16px;padding:10px 14px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+                  <div id="teachHeaderLabel" style="color:#4ade80;font-size:11.5px;font-weight:900;">
+                    🎓 YOUR CARTOON MENTOR IS TEACHING YOU (LISTEN & INTERACT):
+                  </div>
+                  <div style="display:flex;gap:6px;align-items:center;">
+                    <button onclick="speakModalQuestion()" style="background:#16a34a;color:#fff;border:none;padding:2px 8px;border-radius:6px;font-size:11px;font-weight:800;cursor:pointer;">🔈 Replay</button>
+                    <button onclick="stopAiVoice()" style="background:#dc2626;color:#fff;border:none;padding:2px 8px;border-radius:6px;font-size:11px;font-weight:800;cursor:pointer;">⏹️ Stop</button>
+                  </div>
+                </div>
+                <div id="teachStoryText" style="font-size:13.5px;font-weight:600;line-height:1.4;color:#f8fafc;"></div>
+              </div>
+
+              <!-- Interactive "BE THE MACHINE!" Role-Play Challenge Box -->
+              <div style="background:rgba(30,27,75,0.92);border:2px solid #facc15;border-radius:16px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+                  <div style="display:flex;align-items:center;gap:10px;">
+                    <div id="teachVisualIcon" style="font-size:28px;background:rgba(255,255,255,0.1);width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;">🧮</div>
+                    <div>
+                      <div style="color:#fde047;font-weight:900;font-size:12.5px;" id="teachKeyFactTitle">⚡ BE THE MACHINE! (FIRST-PERSON ROLE-PLAY):</div>
+                      <div style="color:#cbd5e1;font-size:11.5px;line-height:1.3;" id="teachKeyFactBody"></div>
+                    </div>
+                  </div>
+                  <button onclick="startBeTheMachineGame()" style="background:linear-gradient(90deg,#f59e0b,#eab308);color:#1e1b4b;border:2px solid #fff;padding:7px 12px;border-radius:10px;font-weight:900;font-size:11.5px;cursor:pointer;white-space:nowrap;box-shadow:0 0 15px rgba(250,204,21,0.6);">
+                    🕹️ Play "Be the Machine!"
+                  </button>
+                </div>
+
+                <!-- Interactive "Be the Machine" Live Arena (Hidden until clicked) -->
+                <div id="beMachineArena" style="display:none;background:#090418;border:2px solid #38bdf8;border-radius:12px;padding:8px 10px;flex-direction:column;gap:6px;">
+                  <div style="display:flex;justify-content:space-between;align-items:center;font-size:11.5px;font-weight:800;">
+                    <span id="bmTaskPrompt" style="color:#38bdf8;">🖐️ ROUND 1 (MANUAL): Tap as many target items as you can in 6s!</span>
+                    <div style="display:flex;gap:12px;">
+                      <span style="color:#fde047;">⏱️ Time: <b id="bmTimer">6.0s</b></span>
+                      <span style="color:#4ade80;">✅ Sorted: <b id="bmScore">0 / 16</b></span>
+                    </div>
+                  </div>
+
+                  <!-- Grid of 16 interactive items to sort by hand vs AI -->
+                  <div id="bmItemsGrid" style="display:grid;grid-template-columns:repeat(8,1fr);gap:5px;"></div>
+
+                  <!-- Animated Picture of the Machine Working + Mentor Side-by-Side Explanation (Replaces grid when Blue Button is clicked!) -->
+                  <div id="machineWorkingShowcase" class="machine-live-showcase">
+                    <div id="machineDiagramCanvas" class="machine-diagram-canvas"></div>
+                    <div class="machine-side-steps">
+                      <div id="machineTitleBadge" style="color:#4ade80;font-weight:900;font-size:13px;">⚙️ HOW THIS MACHINE WORKS LIVE:</div>
+                      <div id="machineStep1" class="machine-step-pill"></div>
+                      <div id="machineStep2" class="machine-step-pill" style="border-left-color:#38bdf8;"></div>
+                      <div id="machineStep3" class="machine-step-pill" style="border-left-color:#facc15;"></div>
+                    </div>
+                  </div>
+
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+                    <span id="bmStatusMsg" style="font-size:11px;color:#cbd5e1;font-weight:700;flex:1;">Tap the glowing items fast before the timer runs out!</span>
+                    <button onclick="stopAiVoice()" style="background:#dc2626;color:#fff;border:none;padding:4px 9px;border-radius:6px;font-size:11px;font-weight:800;cursor:pointer;">⏹️ Stop Voice</button>
+                    <button id="bmAiTurboBtn" onclick="runAiTurboScanner()" style="display:none;background:linear-gradient(90deg,#06b6d4,#3b82f6);color:#fff;border:2px solid #a5f3fc;padding:6px 12px;border-radius:10px;font-weight:900;font-size:11.5px;cursor:pointer;white-space:nowrap;box-shadow:0 0 16px #22d3ee;">
+                      ⚡ ACTIVATE AI / TECH TURBO BRAIN (0.4s!)
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div id="miniLabOutput" style="display:none;"></div>
+
+              <button onclick="switchToQuizStep()" style="width:100%;padding:11px;border-radius:14px;background:linear-gradient(90deg,#22c55e,#4ade80);color:#052e16;font-weight:900;font-size:14.5px;border:2px solid #fff;cursor:pointer;box-shadow:0 0 18px rgba(74,222,128,0.6);">
+                🎯 I UNDERSTOOD THE LESSON! START TEST / VIVA ➔
+              </button>
+            </div>
+
+            <!-- ==================== STEP 2 VIEW: PRACTICAL QUICK TEST OR VOICE BOSS VIVA ==================== -->
+            <div id="lessonQuizView" style="display:none;flex-direction:column;gap:10px;flex:1;justify-content:space-between;">
+              <div style="background:#13092e;border:2px solid #38bdf8;border-radius:18px;padding:13px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+                  <span id="modalSpeakerLabel" style="color:#38bdf8;font-size:12px;font-weight:900;">🎯 NOW TEST WHAT YOU JUST LEARNED:</span>
+                  <div style="display:flex;gap:6px;align-items:center;">
+                    <button onclick="speakModalQuestion()" style="background:#16a34a;color:#fff;border:none;padding:2px 8px;border-radius:6px;font-size:11px;font-weight:800;cursor:pointer;">🔈 Replay</button>
+                    <button onclick="stopAiVoice()" style="background:#dc2626;color:#fff;border:none;padding:2px 8px;border-radius:6px;font-size:11px;font-weight:800;cursor:pointer;">⏹️ Stop</button>
+                    <button onclick="switchToTeachStep()" style="background:rgba(255,255,255,0.12);color:#fde047;border:1px solid #fde047;padding:2px 9px;border-radius:8px;font-size:11px;font-weight:800;cursor:pointer;">📖 Back to Lesson</button>
+                  </div>
+                </div>
+                <div id="modalQuestionText" style="font-size:15px;font-weight:700;line-height:1.42;color:#fff;"></div>
+              </div>
+
+              <!-- STREAK CALENDAR WIDGET (Appears automatically inside Daily Mock Test!) -->
+              <div id="streakCalendarWidget" style="display:none;background:rgba(15,7,38,0.95);border:2px solid #facc15;border-radius:16px;padding:10px 14px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                  <span style="color:#fde047;font-weight:900;font-size:13px;">📅 NOVEMBER 2026 — DAILY STREAK & MOCK TEST CALENDAR</span>
+                  <div style="display:flex;gap:10px;font-size:11.5px;font-weight:800;">
+                    <span style="color:#4ade80;">🔥 Active Days: <b id="calActiveDaysCount">7 Days</b></span>
+                    <span style="color:#38bdf8;">⚡ Charge: <b id="calChargePct">90%</b></span>
+                  </div>
+                </div>
+                <!-- 14-Day Visual Streak Calendar Grid -->
+                <div id="calendarDaysGrid" style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center;"></div>
+                <div style="display:flex;justify-content:space-between;font-size:10.5px;color:#cbd5e1;margin-top:6px;">
+                  <span>🟢 <b>⚡ Completed</b> (Streak +10%)</span>
+                  <span>🟠 <b>🔋 Rest Day</b> (Forgiving -10%)</span>
+                  <span>🟡 <b>🎯 Today (Nov 24)</b> — Pass Mock Test below to stamp Today!</span>
+                </div>
+              </div>
+
+              <!-- MODE A: PRACTICAL QUICK TEST (Clickable Practical Options for Small Stages & Recall Stages!) -->
+              <div id="quickTestChoicesBox" style="display:none;flex-direction:column;gap:8px;">
+                <div style="font-size:12px;color:#fde047;font-weight:800;">⚡ PRACTICAL QUICK TEST — TAP THE CORRECT ANSWER TO CHECK YOUR SCORE:</div>
+                <div id="mcqOptionsContainer" style="display:flex;flex-direction:column;gap:7px;"></div>
+              </div>
+
+              <!-- MODE B: END-OF-LEVEL BOSS VIVA (Voice Note + Typing for V1, V2, V3!) -->
+              <div id="vivaInputBox" style="display:flex;flex-direction:column;gap:8px;">
+                <button id="vivaMicBtn" onclick="recordStudentVoiceNote()" style="width:100%;padding:11px;border-radius:14px;background:linear-gradient(90deg,#e11d48,#f43f5e);color:#fff;font-weight:900;font-size:14px;border:2px solid #fecdd3;cursor:pointer;">
+                  🎙️ TAP TO ANSWER VIVA BY VOICE NOTE (MICROPHONE)
+                </button>
+
+                <div>
+                  <div style="font-size:11.5px;color:#93c5fd;font-weight:700;margin-bottom:3px;">⌨️ OR TYPE YOUR VIVA ANSWER IN YOUR OWN WORDS HERE:</div>
+                  <textarea id="modalAnswerInput" placeholder="Speak with the microphone button above OR type your answer in your own words here..." style="width:100%;height:62px;background:#070314;border:2px solid #8b5cf6;border-radius:12px;color:#fff;padding:8px;font-size:13.5px;resize:none;user-select:text;"></textarea>
+                </div>
+
+                <div style="display:flex;gap:10px;">
+                  <button onclick="submitModalViva()" style="flex:1;padding:12px;border-radius:14px;background:linear-gradient(90deg,#22c55e,#4ade80);color:#052e16;font-weight:900;font-size:15px;border:2px solid #fff;cursor:pointer;">
+                    ✅ SUBMIT VIVA ANSWER &amp; EARN ⭐⭐⭐ (+30 💎)
+                  </button>
+                  <button id="showRealVivaAnsBtn" onclick="toggleRealVivaAnswer()" style="display:none;padding:12px 16px;border-radius:14px;background:#0284c7;color:#fff;font-weight:900;font-size:13.5px;border:2px solid #7dd3fc;cursor:pointer;white-space:nowrap;">
+                    👁️ See Real Answer
+                  </button>
+                </div>
+
+                <!-- Hidden Real Answer Box (Only shown when student clicks 'See Real Answer' after typing/submitting!) -->
+                <div id="realVivaAnswerBox" style="display:none;background:rgba(2,132,199,0.2);border:2px dashed #38bdf8;border-radius:12px;padding:9px 12px;font-size:12.5px;color:#e0f2fe;font-weight:700;"></div>
+              </div>
+
+              <div id="modalFeedback" style="font-size:12.5px;color:#86efac;font-weight:700;min-height:22px;"></div>
+              <button id="nextStageMapBtn" onclick="advanceToNextStageOnMap()" style="display:none;width:100%;padding:12px;border-radius:14px;background:linear-gradient(90deg,#f59e0b,#eab308);color:#1e1b4b;font-weight:900;font-size:15px;border:2px solid #fff;cursor:pointer;box-shadow:0 0 20px rgba(250,204,21,0.75);">
+                🚀 CONTINUE TO NEXT STAGE ON MAP (⭐⭐⭐ UNLOCKED!) ➔
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- LIVE DATABASE MODAL (user_registration TABLE) -->
+  <div id="dbModal" class="db-modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <h2 style="color:#22d3ee;font-family:'Angkor',serif;">🗄️ DATABASE TABLE: <code>user_registration</code></h2>
+      <div style="display:flex;gap:10px;">
+        <button onclick="loadDbRows()" style="background:#10b981;color:#052e16;font-weight:800;padding:7px 14px;border-radius:10px;border:none;cursor:pointer;">🔄 Refresh</button>
+        <button onclick="toggleDbModal()" style="background:#ef4444;color:#fff;font-weight:800;padding:7px 14px;border-radius:10px;border:none;cursor:pointer;">✖ Close</button>
+      </div>
+    </div>
+    <table class="db-table">
+      <thead>
+        <tr>
+          <th>ID</th><th>Name</th><th>User ID</th><th>Mentor</th><th>Era</th><th>Stage</th><th>Gems 💎</th><th>Battery ⚡</th><th>Strong 💪</th><th>Weak 🎯</th><th>Date</th>
+        </tr>
+      </thead>
+      <tbody id="dbRowsBody"></tbody>
+    </table>
+  </div>
+
+  <script>
+    function fitCanvasToWindow() {
+      const scaleX = window.innerWidth / 1366;
+      const scaleY = window.innerHeight / 763;
+      const scale = Math.min(scaleX, scaleY);
+      document.querySelectorAll('.figma-frame').forEach(f => {
+        f.style.transform = `scale(${scale})`;
+        f.style.transformOrigin = 'center center';
+      });
+    }
+    window.addEventListener('resize', fitCanvasToWindow);
+    fitCanvasToWindow();
+
+    const MENTORS = {
+      ben10: {
+        name: "Ben 10",
+        img: "ben10.png",
+        pitch: 1.12,
+        rate: 1.0,
+        preferredLangs: ["en-US"],
+        preferredNames: ["Guy", "Justin", "Mark", "Google US English", "David"],
+        sfxType: "omnitrix",
+        greeting: (stu) => `It's Hero Time, ${stu}! Let's dial up the Omnitrix and transform your brain with the power of Old Tech, New Tech, and AI!`,
+        askPrefix: (stu) => `It's Hero Time, ${stu}! `,
+        praise: (stu) => `Omnitrix-level genius, ${stu}! You nailed that answer and earned 3 Golden Stars!`
+      },
+      ash: {
+        name: "Ash & Pikachu",
+        img: "ash_pikachu.png",
+        pitch: 1.24,
+        rate: 1.02,
+        preferredLangs: ["en-US", "en-GB"],
+        preferredNames: ["Ana", "Aria", "Jenny", "Zira", "Google UK English Female"],
+        sfxType: "pikachu",
+        greeting: (stu) => `I choose YOU, ${stu}! Pikachu and I are with you to catch every single Tech and AI skill. Gotta Learn Them All!`,
+        askPrefix: (stu) => `Pika-Pika! Ready, ${stu}? `,
+        praise: (stu) => `Thunderbolt answer, ${stu}! Pikachu is cheering for you—3 Golden Stars unlocked!`
+      },
+      bheem: {
+        name: "Chhota Bheem",
+        img: "chhota_bheem.png",
+        pitch: 1.0,
+        rate: 0.95,
+        preferredLangs: ["en-IN", "hi-IN", "en-GB"],
+        preferredNames: ["Prabhat", "Ravi", "Heera", "Neerja", "India"],
+        sfxType: "laddoo",
+        greeting: (stu) => `Tuntun Mausi's Laddoo Power is ready, ${stu}! Together, nobody in Dholakpur can beat our knowledge of Old Tech, New Tech, and AI!`,
+        askPrefix: (stu) => `Laddoo Power activated, ${stu}! `,
+        praise: (stu) => `Shabash, ${stu}! That answer was stronger than a plate of golden laddoos! 3 Stars!`
+      },
+      jackie: {
+        name: "Jackie Chan",
+        img: "jackie_chan.png",
+        pitch: 0.88,
+        rate: 0.98,
+        preferredLangs: ["en-GB", "en-AU", "en-US"],
+        preferredNames: ["George", "Ryan", "William", "Daniel", "Google UK English Male"],
+        sfxType: "talisman",
+        greeting: (stu) => `Aiyaaa! Good to see you, ${stu}! And remember Uncle's famous words: One More Thing! Always understand how technology works!`,
+        askPrefix: (stu) => `Aiyaaa! One more thing, ${stu}! `,
+        praise: (stu) => `Incredible kung-fu wisdom, ${stu}! You mastered this stage with 3 Golden Stars!`
+      }
+    };
+
+    let state = {
+      name: localStorage.getItem('faai_name') || 'Rahul',
+      user_id: localStorage.getItem('faai_user_id') || 'rahul10',
+      mentor: localStorage.getItem('faai_mentor') || 'ben10',
+      gems: parseInt(localStorage.getItem('faai_gems') || '545', 10),
+      battery: parseInt(localStorage.getItem('faai_battery') || '90', 10),
+      activeDays: parseInt(localStorage.getItem('faai_active_days') || '7', 10),
+      todayMockDone: localStorage.getItem('faai_today_mock_done') === 'true',
+      strong: localStorage.getItem('faai_strong') || 'Abacus, Babbage Gears, ENIAC',
+      weak: localStorage.getItem('faai_weak') || 'Silicon Microchips, Hardware vs Software',
+      activeTopic: 'Silicon Microchips'
+    };
+
+    function renderStreakCalendar() {
+      const grid = document.getElementById('calendarDaysGrid');
+      if (!grid) return;
+      document.getElementById('calActiveDaysCount').textContent = state.activeDays + " Days";
+      document.getElementById('calChargePct').textContent = state.battery + "%";
+      const mapStreakEl = document.getElementById('mapStreakDays');
+      if (mapStreakEl) mapStreakEl.textContent = state.activeDays + "d";
+
+      // 14-day view leading up to Today (Nov 24)
+      const days = [
+        { d: "Nov 12", status: "done" },
+        { d: "Nov 13", status: "done" },
+        { d: "Nov 14", status: "rest" },
+        { d: "Nov 15", status: "done" },
+        { d: "Nov 16", status: "done" },
+        { d: "Nov 17", status: "done" },
+        { d: "Nov 18", status: "done" },
+        { d: "Nov 19", status: "rest" },
+        { d: "Nov 20", status: "done" },
+        { d: "Nov 21", status: "done" },
+        { d: "Nov 22", status: "done" },
+        { d: "Nov 23", status: "rest" },
+        { d: "Nov 24", status: state.todayMockDone ? "today_done" : "today_pending" },
+        { d: "Nov 25", status: "future" }
+      ];
+
+      grid.innerHTML = days.map(item => {
+        let bg = "rgba(30,27,75,0.6)";
+        let border = "1px solid #475569";
+        let icon = "🔒";
+        let txtCol = "#94a3b8";
+
+        if (item.status === "done") {
+          bg = "rgba(21,128,61,0.45)";
+          border = "2px solid #4ade80";
+          icon = "⚡✅";
+          txtCol = "#bbf7d0";
+        } else if (item.status === "rest") {
+          bg = "rgba(180,83,9,0.35)";
+          border = "1px dashed #fbbf24";
+          icon = "🔋-10%";
+          txtCol = "#fde68a";
+        } else if (item.status === "today_pending") {
+          bg = "rgba(234,179,8,0.28)";
+          border = "2px solid #fde047";
+          icon = "🎯 TODAY";
+          txtCol = "#fef08a";
+        } else if (item.status === "today_done") {
+          bg = "rgba(22,163,74,0.85)";
+          border = "2px solid #ffffff";
+          icon = "🌟100%";
+          txtCol = "#ffffff";
+        }
+
+        return `
+          <div style="background:${bg};border:${border};border-radius:10px;padding:5px 3px;color:${txtCol};">
+            <div style="font-size:10px;font-weight:800;">${item.d}</div>
+            <div style="font-size:11px;font-weight:900;margin-top:2px;">${icon}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Preload all available system/browser voices
+    let availableVoices = [];
+    function loadBrowserVoices() {
+      if ('speechSynthesis' in window) {
+        availableVoices = window.speechSynthesis.getVoices();
+      }
+    }
+    loadBrowserVoices();
+    if ('speechSynthesis' in window && window.speechSynthesis.onvoiceschanged !== undefined) {
+      window.speechSynthesis.onvoiceschanged = loadBrowserVoices;
+    }
+
+    // Play signature Cartoon Sound Effect before each character speaks!
+    function playCharacterSignatureSFX(sfxType) {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+
+        if (sfxType === "omnitrix") {
+          // Ben 10 Omnitrix Sci-Fi Pop & Charge Sound
+          [440, 880, 1320].forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "sawtooth";
+            osc.frequency.setValueAtTime(freq, now + i * 0.07);
+            gain.gain.setValueAtTime(0.12, now + i * 0.07);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.07 + 0.09);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + i * 0.07);
+            osc.stop(now + i * 0.07 + 0.09);
+          });
+        } else if (sfxType === "pikachu") {
+          // Ash & Pikachu Electric Thunderbolt Spark Sound
+          [980, 1480, 1240, 1760].forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(freq, now + i * 0.055);
+            gain.gain.setValueAtTime(0.14, now + i * 0.055);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.055 + 0.07);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + i * 0.055);
+            osc.stop(now + i * 0.055 + 0.07);
+          });
+        } else if (sfxType === "laddoo") {
+          // Chhota Bheem Heroic Dholakpur Golden Brass Fanfare
+          [330, 440, 554, 659].forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(freq, now + i * 0.08);
+            gain.gain.setValueAtTime(0.16, now + i * 0.08);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.14);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + i * 0.08);
+            osc.stop(now + i * 0.08 + 0.14);
+          });
+        } else if (sfxType === "talisman") {
+          // Jackie Chan Kung-Fu Temple Gong & Talisman Whoosh
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(220, now);
+          osc.frequency.exponentialRampToValueAtTime(110, now + 0.35);
+          gain.gain.setValueAtTime(0.20, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.38);
+        }
+      } catch (e) {}
+    }
+
+    // Pick a distinct system/browser voice for each of the 4 Cartoon Mentors!
+    function pickDistinctVoice(mentorKey) {
+      if (!availableVoices || availableVoices.length === 0) {
+        loadBrowserVoices();
+      }
+      const m = MENTORS[mentorKey] || MENTORS.ben10;
+      const enVoices = availableVoices.filter(v => v.lang && v.lang.toLowerCase().startsWith('en'));
+      const pool = enVoices.length > 0 ? enVoices : availableVoices;
+      if (pool.length === 0) return null;
+
+      // 1. Try matching preferred English voice actor names (only English voices so pronunciation is 100% crystal clear!)
+      for (const kw of m.preferredNames) {
+        const match = pool.find(v => v.name.toLowerCase().includes(kw.toLowerCase()));
+        if (match) return match;
+      }
+
+      // 2. Try matching preferred regional English accent (e.g. en-IN for Chhota Bheem, en-GB for Jackie, en-US for Ben 10)
+      for (const lg of m.preferredLangs) {
+        const match = pool.find(v => v.lang && v.lang.toLowerCase() === lg.toLowerCase());
+        if (match) return match;
+      }
+
+      // 3. Fallback: Deterministically assign different voice indices from the available pool so no two mentors share the same voice!
+      const indexMap = { ben10: 0, ash: 1, bheem: 2, jackie: 3 };
+      const idx = indexMap[mentorKey] || 0;
+      return pool[idx % pool.length];
+    }
+
+    function speakEnglish(text, mentorKey) {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const m = MENTORS[mentorKey] || MENTORS.ben10;
+
+      // Play signature character sound effect first
+      playCharacterSignatureSFX(m.sfxType);
+
+      const u = new SpeechSynthesisUtterance(text);
+      const chosenVoice = pickDistinctVoice(mentorKey);
+      if (chosenVoice) {
+        u.voice = chosenVoice;
+        u.lang = chosenVoice.lang;
+      } else {
+        u.lang = m.preferredLangs[0] || 'en-US';
+      }
+      u.pitch = m.pitch;
+      u.rate = m.rate;
+
+      // For Ash & Pikachu, add a high-pitched Pikachu "Pika-Pika!" squeak right after Ash finishes!
+      if (mentorKey === 'ash') {
+        u.onend = () => {
+          const pika = new SpeechSynthesisUtterance("Pika Pika! Pikachu!");
+          if (chosenVoice) pika.voice = chosenVoice;
+          pika.pitch = 2.0;
+          pika.rate = 1.45;
+          window.speechSynthesis.speak(pika);
+        };
+      }
+
+      window.speechSynthesis.speak(u);
+    }
+
+    function goFrame(frameId) {
+      document.querySelectorAll('.figma-frame').forEach(f => f.classList.remove('active'));
+      document.getElementById(frameId).classList.add('active');
+      fitCanvasToWindow();
+      syncUI();
+    }
+
+    function syncUI() {
+      const m = MENTORS[state.mentor] || MENTORS.ben10;
+      document.querySelectorAll('.mentor-char-hotspot').forEach(el => el.classList.remove('selected-char'));
+      const activeHotspot = document.getElementById('hotspot-' + state.mentor);
+      if (activeHotspot) activeHotspot.classList.add('selected-char');
+
+      document.getElementById('popupMentorBadge').textContent = `🔊 ${m.name.toUpperCase()} — YOUR AI MENTOR`;
+      document.getElementById('popupDialogueText').textContent = `"${m.greeting(state.name)}"`;
+      document.getElementById('popupMentorImg').src = m.img;
+
+      document.getElementById('heroOnMapImg').src = m.img;
+      document.getElementById('barMentorImg').src = m.img;
+      document.getElementById('barMentorName').textContent = `🗣️ ${m.name.toUpperCase()} (AI MENTOR):`;
+      document.getElementById('modalMentorName').textContent = m.name.toUpperCase();
+      document.getElementById('modalMentorImg').src = m.img;
+
+      document.getElementById('mapGems').textContent = state.gems;
+      document.getElementById('mapBattery').textContent = state.battery + '%';
+      document.getElementById('barStrong').textContent = state.strong;
+      document.getElementById('barWeak').textContent = state.weak;
+    }
+
+    function saveLocalUser(userObj) {
+      let list = JSON.parse(localStorage.getItem('faai_user_registration_rows') || '[]');
+      const idx = list.findIndex(u => u.user_id === userObj.user_id);
+      if (idx >= 0) list[idx] = { ...list[idx], ...userObj };
+      else list.unshift({
+        id: list.length + 5,
+        name: userObj.name,
+        user_id: userObj.user_id,
+        mentor: userObj.mentor || 'ben10',
+        current_era: 2,
+        current_stage: '5',
+        spark_gems: state.gems,
+        battery_streak: state.battery,
+        strong_topics: state.strong,
+        weak_topics: state.weak,
+        registration_date: new Date().toISOString().slice(0, 19).replace('T', ' ')
+      });
+      localStorage.setItem('faai_user_registration_rows', JSON.stringify(list));
+    }
+
+    // 3-DAY SESSION & AUTO-RESUME LOGIC FOR "Start your Journey"
+    const THREE_DAYS_MS = 3 * 24 * 60 * 60 * 1000;
+
+    function recordStudentActivityTimestamp() {
+      localStorage.setItem('faai_is_logged_in', 'true');
+      localStorage.setItem('faai_last_active_ts', Date.now().toString());
+    }
+
+    function handleStartJourneyClick() {
+      const isLoggedIn = localStorage.getItem('faai_is_logged_in') === 'true';
+      const lastActiveTs = parseInt(localStorage.getItem('faai_last_active_ts') || '0', 10);
+      const savedMentor = localStorage.getItem('faai_mentor');
+      const now = Date.now();
+      const inactiveMs = now - lastActiveTs;
+
+      // If logged in, has a chosen mentor, and was active within the last 3 days (<= 72 hours) -> Go straight to Study Roadmap!
+      if (isLoggedIn && savedMentor && lastActiveTs > 0 && inactiveMs <= THREE_DAYS_MS) {
+        state.mentor = savedMentor;
+        recordStudentActivityTimestamp();
+        enterAdventureMap();
+      } else {
+        // Never logged in OR inactive for more than 3 days continuously -> Ask student to Login to verify identity!
+        goFrame('frame-login');
+        const toast = document.getElementById('loginToast');
+        if (toast) {
+          toast.className = 'db-toast err';
+          if (isLoggedIn && lastActiveTs > 0 && inactiveMs > THREE_DAYS_MS) {
+            const daysAway = Math.floor(inactiveMs / (24 * 60 * 60 * 1000));
+            toast.textContent = `🔒 You haven't used FAAI for ${daysAway} days (> 3 days). Please log in to confirm you are ${state.name}!`;
+          } else {
+            toast.textContent = `🔒 Please log in once to start your journey! (We'll remember you & your Mentor for 3 days)`;
+          }
+          setTimeout(() => { toast.className = 'db-toast'; }, 4500);
+        }
+      }
+    }
+
+    async function handleRegister(e) {
+      e.preventDefault();
+      const toast = document.getElementById('regToast');
+      const name = document.getElementById('regName').value.trim();
+      const user_id = document.getElementById('regUserId').value.trim();
+      const password = document.getElementById('regPassword').value;
+      const confirm_password = document.getElementById('regConfirmPassword').value;
+
+      if (password !== confirm_password) {
+        toast.className = 'db-toast err';
+        toast.textContent = '❌ Password and Confirm Password do not match!';
+        return;
+      }
+
+      state.name = name;
+      state.user_id = user_id;
+      localStorage.setItem('faai_name', name);
+      localStorage.setItem('faai_user_id', user_id);
+      recordStudentActivityTimestamp();
+      saveLocalUser({ name, user_id, password, mentor: state.mentor });
+
+      try {
+        await fetch('api/register.php', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, user_id, password, confirm_password, mentor: state.mentor })
+        });
+      } catch (ignore) {}
+
+      toast.className = 'db-toast ok';
+      toast.textContent = `✅ Registered "${name}" (${user_id}) in user_registration! Choose your Cartoon Mentor...`;
+      setTimeout(() => {
+        toast.className = 'db-toast';
+        goFrame('frame-mentor');
+      }, 900);
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      const toast = document.getElementById('loginToast');
+      const identifier = document.getElementById('loginUserId').value.trim();
+      const password = document.getElementById('loginPassword').value;
+
+      try {
+        const res = await fetch('api/login.php', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ identifier, password })
+        });
+        const data = await res.json();
+        if (res.ok && data.status === 'success') {
+          state.name = data.user.name;
+          state.user_id = data.user.user_id;
+          state.mentor = data.user.mentor || state.mentor || 'ben10';
+        } else {
+          state.name = identifier;
+          state.user_id = identifier;
+        }
+      } catch (err) {
+        state.name = identifier;
+        state.user_id = identifier;
+      }
+
+      localStorage.setItem('faai_name', state.name);
+      localStorage.setItem('faai_user_id', state.user_id);
+      localStorage.setItem('faai_mentor', state.mentor);
+      recordStudentActivityTimestamp();
+
+      toast.className = 'db-toast ok';
+      toast.textContent = `✅ Welcome, ${state.name}! Session saved (active for 3 days)...`;
+      setTimeout(() => {
+        toast.className = 'db-toast';
+        goFrame('frame-mentor');
+      }, 800);
+    }
+
+    async function selectCartoonMentor(mentorKey) {
+      state.mentor = mentorKey;
+      localStorage.setItem('faai_mentor', mentorKey);
+      recordStudentActivityTimestamp();
+      syncUI();
+      document.getElementById('mentorSidePopup').classList.add('open');
+      speakCurrentMentorGreeting();
+
+      saveLocalUser({ name: state.name, user_id: state.user_id, mentor: mentorKey });
+      try {
+        await fetch('api/update_mentor.php', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ user_id: state.user_id, mentor: mentorKey })
+        });
+      } catch (e) {}
+    }
+
+    function closeMentorPopup() {
+      document.getElementById('mentorSidePopup').classList.remove('open');
+    }
+
+    function speakCurrentMentorGreeting() {
+      const m = MENTORS[state.mentor] || MENTORS.ben10;
+      speakEnglish(m.greeting(state.name), state.mentor);
+    }
+
+    function enterAdventureMap() {
+      goFrame('frame-map');
+      const m = MENTORS[state.mentor] || MENTORS.ben10;
+      const welcomeMap = `${m.askPrefix(state.name)}Welcome to our Study Roadmap! Follow the winding trail from Era 1 Old Tech through the 2 Recall Stages into Era 2 New Tech and Era 3 AI! Click any level pedestal to start!`;
+      document.getElementById('barMentorLine').textContent = `"${welcomeMap}"`;
+      speakEnglish(welcomeMap, state.mentor);
+    }
+
+    // Full Lesson Teaching Content + Mini-Lab Simulation for Every Map Node!
+    const STAGE_LESSONS = {
+      "1": {
+        icon: "🧮",
+        lesson: "Long before electricity, calculators, or mobile phones existed, ancient people needed a fast way to count thousands of coins and crops! So they invented the Abacus—a wooden frame with rows of sliding beads. By sliding beads up and down along rods for ones, tens, and hundreds, shopkeepers could add and subtract huge numbers in seconds!",
+        factTitle: "⚡ HOW THE ABACUS WORKS:",
+        factBody: "Bottom beads count as 1 each, and top beads count as 5! Human fingers do the moving, and the beads store the memory!",
+        labDemo: "🧮 [Mini-Lab Active]: You slid 1 top bead (5) + 3 bottom beads (3) = 8 calculated instantly on the Abacus!"
+      },
+      "2": {
+        icon: "⚙️",
+        lesson: "In the 1820s, a brilliant inventor named Charles Babbage asked: 'What if a machine could calculate automatically without humans moving beads?' Since electricity wasn't used yet, he designed the Difference Engine using hundreds of interlocking metal gears and a hand crank! Turning the crank spun the gears to add and subtract numbers with zero human mistakes!",
+        factTitle: "⚡ WHY CHARLES BABBAGE IS FAMOUS:",
+        factBody: "He is called the 'Father of the Computer' because his mechanical gear machine was the ancestor of all modern computers!",
+        labDemo: "⚙️ [Mini-Lab Active]: Crank turned! Small Gear (10 teeth) spun Big Gear (100 teeth) -> Mechanical calculation complete!"
+      },
+      "3": {
+        icon: "🏢",
+        lesson: "In 1945, scientists built ENIAC—the world's first programmable electric computer! Instead of tiny chips, it used 18,000 glowing glass bulbs called Vacuum Tubes to switch electricity on and off. Because of all those glass tubes, ENIAC was as big as a whole house, weighed 30 tons, and got hotter than an oven!",
+        factTitle: "⚡ HOW ENIAC READ INSTRUCTIONS:",
+        factBody: "There were no screens or keyboards! Scientists fed instructions into ENIAC using paper Punch Cards with tiny holes punched in them!",
+        labDemo: "💡 [Mini-Lab Active]: 18,000 Vacuum Tubes glowing hot! Paper Punch Card scanned -> 5,000 additions per second!"
+      },
+      "V1": {
+        icon: "👑",
+        lesson: "ERA 1 MASTER SUMMARY (Old Technology): Let's review everything from Era 1 before your Boss Viva! First came the wooden Abacus moved by fingers. Next came Charles Babbage's mechanical Gear Engine turned by hand cranks. Finally came ENIAC, the room-sized 30-ton electric computer filled with 18,000 hot glass vacuum tubes and paper punch cards!",
+        factTitle: "👑 ERA 1 VIVA PREPARATION:",
+        factBody: "Remember why early computers couldn't fit in a school bag: they weighed 30 tons, filled an entire room, and used 18,000 glass vacuum tubes!",
+        labDemo: "👑 [Viva Prep Ready]: Abacus (Beads) ➔ Babbage (Gears) ➔ ENIAC (Room-sized Vacuum Tubes). You are ready for the Viva!"
+      },
+      "R1": {
+        icon: "🔄",
+        lesson: "TIME-BRIDGE RECALL 1: Before we cross into Era 2 (New Digital Tech), let's refresh our memory from Era 1! In the 1940s, room-sized computers like ENIAC didn't have touchscreens or keyboards. Programmers had to punch tiny rectangular holes into stiff paper cards—each hole told the electric vacuum tubes whether a switch was ON or OFF!",
+        factTitle: "🔄 MEMORY FLASHBACK:",
+        factBody: "Paper Punch Cards were the very first way humans gave code instructions to an electric computer!",
+        labDemo: "🃏 [Punch Card Lab]: Holes [● ○ ● ●] detected by metal pins -> Electric signal sent to ENIAC!"
+      },
+      "R2": {
+        icon: "🎯",
+        lesson: "TIME-BRIDGE RECALL 2 (Weak-Spot Booster): Let's make sure you never confuse the Abacus with Babbage's Gear Machine! On an Abacus, a human's fingers must push every bead and do the thinking. On Charles Babbage's machine, interlocking metal gears did the carrying and adding automatically when you turned the handle!",
+        factTitle: "🎯 STRENGTHENING YOUR WEAK SPOT:",
+        factBody: "Abacus = Manual wooden beads moved by fingers. Babbage Engine = Automatic interlocking metal gears!",
+        labDemo: "🎯 [Skill Upgraded]: Weak spot cleared! You now know the exact difference between manual beads and automatic gears!"
+      },
+      "5": {
+        icon: "🔲",
+        lesson: "Welcome to Era 2: New Digital Technology! How did engineers shrink a 30-ton room-sized computer into a slim mobile phone that fits in your pocket? They invented the Silicon Microchip! Made from purified sand (silicon), a single chip smaller than your fingernail holds billions of microscopic electronic switches called transistors!",
+        factTitle: "⚡ THE MAGIC OF SILICON MICROCHIPS:",
+        factBody: "One tiny microchip inside a cheap smartphone is millions of times faster than the giant room-sized ENIAC computer!",
+        labDemo: "🔬 [Microchip Zoom Lab]: Zoomed in 10,000x! Billions of microscopic switches are blinking 1s and 0s at lightning speed!"
+      },
+      "6": {
+        icon: "💻",
+        lesson: "Every modern computer, laptop, and smartphone works in 3 simple steps: INPUT ➔ CPU (PROCESSING) ➔ OUTPUT! When you tap a touchscreen, type on a keyboard, or speak into a microphone, that is INPUT going in. The CPU microchip is the brain that processes it. And the screen or speaker showing you the result is OUTPUT!",
+        factTitle: "⚡ INPUT vs. CPU vs. OUTPUT:",
+        factBody: "Input = Keyboard, Mouse, Mic, Camera. Brain = CPU Microchip. Output = Screen Display, Speakers, Printer!",
+        labDemo: "⌨️ [Flow Lab]: You pressed key 'A' (INPUT) ➔ CPU processed binary 01000001 (BRAIN) ➔ Letter 'A' appeared on Monitor (OUTPUT)!"
+      },
+      "7": {
+        icon: "🌐",
+        lesson: "Long ago, telephones needed long copper wires stretched across poles. Today, mobile phones and laptops connect using invisible Radio Waves and Wi-Fi through the air! When you send a message, your phone beams a wireless wave to a nearby tower or Wi-Fi router, which travels through the worldwide Internet web to your friend's phone in a split second!",
+        factTitle: "⚡ WHAT IS THE INTERNET & WI-FI?",
+        factBody: "The Internet is a global network connecting billions of computers, and Wi-Fi uses invisible radio waves to connect without wires!",
+        labDemo: "📡 [Wireless Lab]: Signal beamed from your Phone ))) Wi-Fi Router ))) Global Internet ))) Friend's Phone in 0.05 seconds!"
+      },
+      "V2": {
+        icon: "👑",
+        lesson: "ERA 2 MASTER SUMMARY (New Technology): Before your Era 2 Boss Viva, let's master the most important concept in modern computing: HARDWARE vs. SOFTWARE! Hardware is the physical body of the computer that you can actually touch with your hands—like the screen, keyboard, battery, and microchip. Software is the invisible code, apps, games, and instructions running inside the hardware!",
+        factTitle: "👑 HARDWARE vs. SOFTWARE RULE:",
+        factBody: "If you can touch it (Keyboard, Screen, Mouse), it's HARDWARE. If it's an app or program inside (WhatsApp, Browser, Game), it's SOFTWARE!",
+        labDemo: "👑 [Viva Prep Ready]: Hardware (Physical Body: Keyboard/Screen) + Software (Apps/Instructions Inside). Ready for Boss Viva!"
+      },
+      "R3": {
+        icon: "🔄",
+        lesson: "TIME-BRIDGE RECALL 3: Before we leap into Era 3 (The Future AI World), let's review how Era 2 Silicon Microchips made AI possible! Because a tiny silicon microchip can hold billions of microscopic switches and process millions of calculations every second, computers finally became fast enough to learn like a brain!",
+        factTitle: "🔄 ERA 2 TO ERA 3 CONNECTION:",
+        factBody: "Without billions of fast switches on a Silicon Microchip, modern Artificial Intelligence could not run!",
+        labDemo: "⚡ [Turbo Chip Lab]: 10 Billion switches activated on Silicon Chip -> Ready to power Era 3 AI Neural Networks!"
+      },
+      "9": {
+        icon: "🤖",
+        lesson: "Welcome to Era 3: The AI Era! How is Artificial Intelligence (AI) different from a normal computer? A normal computer only follows strict rules written by a human. But AI uses Machine Learning—it learns by looking at thousands of examples (Training Data), just like a child! If you show an AI 1,000 photos of ripe mangoes and 1,000 photos of apples, it discovers the shapes and colors on its own!",
+        factTitle: "⚡ MACHINE LEARNING & TRAINING DATA:",
+        factBody: "Normal Computer = Follows fixed rules. AI (Machine Learning) = Learns patterns from Training Data examples!",
+        labDemo: "🥭 [Train-the-AI Lab]: Fed 500 Mango photos + 500 Apple photos ➔ AI accuracy jumped from 20% to 99%! It recognized the Mango!"
+      },
+      "V3": {
+        icon: "🏆",
+        lesson: "ERA 3 GRAND AI SUMMARY: You have traveled from ancient wooden Abacus beads all the way to Artificial Intelligence! Today, AI uses Neural Networks (digital brains) and Computer Vision to help real people everywhere: an AI camera on a cheap smartphone can scan a farmer's crop leaf to detect plant disease early, translate any language out loud for village students, and help doctors spot illness on X-rays!",
+        factTitle: "🏆 USING AI TO HELP YOUR VILLAGE:",
+        factBody: "To train an AI to help farmers, we feed it thousands of photos of healthy and sick crop leaves so its neural network learns to spot disease!",
+        labDemo: "🌿 [Smart Village AI Lab]: AI Camera scanned farmer's wheat leaf ➔ Detected early rust spot ➔ Advised organic water spray!"
+      },
+      "CHEST": {
+        icon: "🎁",
+        lesson: "DAILY SPARK MYSTERY LESSON: Have you ever wondered how YouTube, Netflix, or Spotify magically knows which cartoon or song you want to see next on your home screen? Inside those apps lives an AI Recommendation System! Every time you watch a cartoon to the end or click 'Like', the AI notes the pattern and finds other videos with similar topics!",
+        factTitle: "🎁 DAILY AI SECRET:",
+        factBody: "AI Recommendation Algorithms learn from what you watch and like so they can suggest your favorite cartoons!",
+        labDemo: "🎬 [AI Recommender Lab]: You watched 'Ben 10' + 'Science' ➔ AI recommended 'Build Your Own Robot Cartoon'!"
+      },
+      "MOCK": {
+        icon: "🏛️",
+        lesson: "END-OF-DAY DAILY MAINTENANCE REVIEW: Before taking today's Maintenance Mock Test, let's do a 30-second recap combining your Strong skills and your Weak spots! Remember: Silicon Microchips contain millions of tiny switches on a chip smaller than a fingernail. Those switches run Software (the apps and instructions) to control the computer's Hardware (the physical screen, keyboard, and body)!",
+        factTitle: "🏛️ 40% STRONG + 60% WEAK BOOSTER:",
+        factBody: "Microchip = Millions of tiny switches on silicon. Hardware = Physical body you touch. Software = Apps & code inside!",
+        labDemo: "🏛️ [Booster Complete]: Microchip + Hardware + Software linked together! You're 100% ready for the Mock Test!"
+      },
+      "CARDS": {
+        icon: "🃏",
+        lesson: "INVENTION CARD ALBUM TOUR: Look at the 5 legendary inventions you've unlocked across the 3 Eras: [1] The Ancient Abacus (wooden counting beads), [2] Babbage's Gear Engine (mechanical math), [3] ENIAC (the 30-ton vacuum tube giant), [4] The Silicon Microchip (billions of switches on a fingernail), and [5] The AI Neural Network (digital brain that learns from examples)!",
+        factTitle: "🃏 COLLECTIBLE POWER STATS:",
+        factBody: "The AI Neural Network card has the highest Intelligence stat because it learns from data examples just like a human brain!",
+        labDemo: "🃏 [Card Showcase]: AI Neural Network Card holographic shine activated! Power: 999 IQ!"
+      }
+    };
+
+    // Practical Multiple-Choice Options for Small Stages & Recall Stages (Tracks Strong vs. Weak skills!)
+    const STAGE_QUICK_OPTIONS = {
+      "1": {
+        topicTag: "Ancient Abacus",
+        correctIdx: 0,
+        options: [
+          "A) By sliding wooden beads along rods for ones, tens, and hundreds!",
+          "B) By plugging the wooden frame into an electric wall socket",
+          "C) By using Wi-Fi and satellite signals"
+        ]
+      },
+      "2": {
+        topicTag: "Babbage Gears",
+        correctIdx: 1,
+        options: [
+          "A) Solar panels and touchscreens",
+          "B) Interlocking metal gears turned by hand cranks!",
+          "C) Glowing glass vacuum tubes"
+        ]
+      },
+      "3": {
+        topicTag: "Giant ENIAC",
+        correctIdx: 2,
+        options: [
+          "A) Because it had a giant 100-inch TV screen",
+          "B) Because it ran on steam engines",
+          "C) Because it used 18,000 hot glass vacuum tubes instead of microchips!"
+        ]
+      },
+      "R1": {
+        topicTag: "Punch Cards",
+        correctIdx: 0,
+        options: [
+          "A) Through holes punched into stiff paper Punch Cards!",
+          "B) Through a wireless Bluetooth keyboard",
+          "C) By talking to a voice assistant"
+        ]
+      },
+      "R2": {
+        topicTag: "Beads vs Gears",
+        correctIdx: 1,
+        options: [
+          "A) Both used electricity and microchips",
+          "B) Abacus beads are moved by human fingers, while Babbage's gears calculated automatically!",
+          "C) Babbage's machine was smaller than a wristwatch"
+        ]
+      },
+      "5": {
+        topicTag: "Silicon Microchips",
+        correctIdx: 0,
+        options: [
+          "A) By putting millions of tiny electronic switches onto a Silicon Microchip!",
+          "B) By using smaller wooden Abacus beads",
+          "C) By removing the computer's memory"
+        ]
+      },
+      "6": {
+        topicTag: "Input & Output",
+        correctIdx: 2,
+        options: [
+          "A) Keyboard is Output and Screen is Input",
+          "B) Both Keyboard and Screen are CPU Brains",
+          "C) Keyboard is Input, CPU is the Brain, and Screen is Output!"
+        ]
+      },
+      "7": {
+        topicTag: "Internet & Wi-Fi",
+        correctIdx: 1,
+        options: [
+          "A) Through underground water pipes",
+          "B) Through invisible radio and Wi-Fi waves connected to the global Internet!",
+          "C) Through paper punch cards carried by pigeons"
+        ]
+      },
+      "R3": {
+        topicTag: "Microchip Power",
+        correctIdx: 0,
+        options: [
+          "A) Billions of microscopic switches on a chip smaller than a fingernail!",
+          "B) Only 5 large metal switches",
+          "C) 100 glass vacuum bulbs"
+        ]
+      },
+      "9": {
+        topicTag: "Machine Learning",
+        correctIdx: 1,
+        options: [
+          "A) By guessing randomly without looking at any photos",
+          "B) By learning patterns from hundreds of Training Data example photos!",
+          "C) By using mechanical gears and steam"
+        ]
+      },
+      "CHEST": {
+        topicTag: "AI Recommendations",
+        correctIdx: 0,
+        options: [
+          "A) Its AI Recommendation Algorithm learns from the cartoons I watched and liked before!",
+          "B) A person sits inside the phone and picks cartoons manually",
+          "C) It only shows cartoons in alphabetical order"
+        ]
+      },
+      "MOCK": {
+        topicTag: "Hardware & Microchips",
+        correctIdx: 2,
+        options: [
+          "A) Software is the screen you touch, and Hardware is the app code",
+          "B) Microchips are made of wood and run without electricity",
+          "C) Silicon microchips use millions of tiny switches to run Software apps on physical Hardware!"
+        ]
+      }
+    };
+
+    let currentModalStageCode = "1";
+    let currentModalStep = "teach"; // 'teach' or 'quiz'
+    let currentModalMode = "quick"; // 'quick' (MCQ practical test) or 'viva' (Voice Note + Typed Boss Viva)
+
+    // Global Stop AI Voice button handler
+    function stopAiVoice() {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+    }
+
+    function speakBarMentorLine() {
+      const lineEl = document.getElementById('barMentorLine');
+      if (lineEl) {
+        speakEnglish(lineEl.textContent.replace(/"/g, ''), state.mentor);
+      }
+    }
+
+    let currentVivaRealAnswer = "";
+
+    // Meaning-Based (Semantic Concept) Answer Evaluator for Boss Vivas (V1, V2, V3)
+    const VIVA_MEANING_RULES = {
+      "V1": {
+        topicTag: "Era 1 Old Computers (ENIAC)",
+        realAnswer: "Early electric computers (like ENIAC) could not fit in a school bag because they were as big as a room/house, weighed 30 tons, and used 18,000 large, hot glass vacuum tubes instead of tiny microchips!",
+        // Any of these meaning keywords/synonyms proves the student understood WHY early computers couldn't fit in a school bag:
+        conceptKeywords: ["big", "huge", "large", "giant", "room", "house", "heavy", "ton", "tons", "weight", "weighed", "tube", "tubes", "vacuum", "bulb", "bulbs", "glass", "size", "eniac", "hot", "space", "bulky", "massive"],
+        hintIfMissed: "Hint: Think about how BIG or HEAVY early computers like ENIAC were (room-sized, 30 tons, 18,000 glass vacuum tubes)!"
+      },
+      "V2": {
+        topicTag: "Hardware vs Software",
+        realAnswer: "Hardware is the physical part of a computer that we can touch (like a keyboard, monitor screen, or mouse), while Software is the invisible apps, programs, and code instructions running inside (like games, WhatsApp, or a web browser)!",
+        conceptKeywords: ["touch", "physical", "body", "part", "parts", "keyboard", "screen", "monitor", "mouse", "cpu", "app", "apps", "program", "programs", "code", "instruction", "instructions", "inside", "game", "games", "see", "feel", "hardware", "software"],
+        hintIfMissed: "Hint: Mention what Hardware is (the physical parts you can touch, like a keyboard/screen) and what Software is (the apps/programs/instructions inside)!"
+      },
+      "V3": {
+        topicTag: "Training AI for Village & Farmers",
+        realAnswer: "To train an AI robot to help a village or farmers, we feed it many Training Data examples (like photos of healthy and diseased crop leaves) so its Neural Network learns the pattern and can scan crops, translate languages, or help students!",
+        conceptKeywords: ["photo", "photos", "picture", "pictures", "image", "images", "data", "example", "examples", "train", "training", "teach", "learn", "pattern", "crop", "crops", "leaf", "leaves", "plant", "farmer", "farmers", "camera", "scan", "neural", "help", "disease", "sick", "village"],
+        hintIfMissed: "Hint: Mention how we train AI using examples, photos, or training data (like scanning crop leaves or teaching it with pictures)!"
+      }
+    };
+
+    function toggleRealVivaAnswer() {
+      const box = document.getElementById('realVivaAnswerBox');
+      const btn = document.getElementById('showRealVivaAnsBtn');
+      if (!box) return;
+      if (box.style.display === 'none' || !box.style.display) {
+        box.style.display = 'block';
+        box.innerHTML = `💡 <b>Real Reference Answer:</b> "${currentVivaRealAnswer}"`;
+        if (btn) btn.textContent = "🙈 Hide Real Answer";
+      } else {
+        box.style.display = 'none';
+        if (btn) btn.textContent = "👁️ See Real Answer";
+      }
+    }
+    let activePedestalEl = null;
+
+    // CLICK ANY PEDESTAL ON THE WINDING STUDY ROADMAP -> Hop Character There & TEACH THE LESSON FIRST!
+    function openStageModal(el, code, stageTitle, question, sampleAns, mode) {
+      state.activeTopic = stageTitle;
+      currentModalStageCode = code;
+      activePedestalEl = el;
+      const nxtBtn = document.getElementById('nextStageMapBtn');
+      if (nxtBtn) nxtBtn.style.display = 'none';
+      currentModalMode = (code === 'V1' || code === 'V2' || code === 'V3' || mode === 'viva') ? 'viva' : 'quick';
+
+      if (el) {
+        const hero = document.getElementById('heroOnMap');
+        hero.style.left = (parseInt(el.style.left, 10) - 10) + 'px';
+        hero.style.top = (parseInt(el.style.top, 10) - 92) + 'px';
+      }
+
+      const m = MENTORS[state.mentor] || MENTORS.ben10;
+      const lessonObj = STAGE_LESSONS[code] || STAGE_LESSONS["1"];
+
+      document.getElementById('modalStageTitle').textContent = stageTitle;
+
+      // Populate Step 1: Mentor Teaching View
+      document.getElementById('teachHeaderLabel').textContent = `🎓 STEP 1 — ${m.name.toUpperCase()} TEACHES YOU THIS TOPIC:`;
+      const teachFullSpeech = `${m.askPrefix(state.name)}Let's learn this together first! ${lessonObj.lesson}`;
+      document.getElementById('teachStoryText').textContent = `"${teachFullSpeech}"`;
+      document.getElementById('teachVisualIcon').textContent = lessonObj.icon;
+      document.getElementById('teachKeyFactTitle').textContent = lessonObj.factTitle;
+      document.getElementById('teachKeyFactBody').textContent = lessonObj.factBody;
+      document.getElementById('miniLabOutput').style.display = 'none';
+      const bmArena = document.getElementById('beMachineArena');
+      if (bmArena) bmArena.style.display = 'none';
+      if (typeof bmInterval !== 'undefined' && bmInterval) clearInterval(bmInterval);
+
+      // Populate Step 2: Practical Quick Test (Small Stages) OR Voice/Text Boss Viva (V1, V2, V3)
+      const fullQ = `${m.askPrefix(state.name)}${question}`;
+      document.getElementById('modalQuestionText').textContent = `"${fullQ}"`;
+      // Leave Viva Answer box 100% BLANK so the answer is never pre-filled!
+      document.getElementById('modalAnswerInput').value = "";
+      const vivaRule = VIVA_MEANING_RULES[code];
+      currentVivaRealAnswer = vivaRule ? vivaRule.realAnswer : sampleAns;
+      const showAnsBtn = document.getElementById('showRealVivaAnsBtn');
+      if (showAnsBtn) showAnsBtn.style.display = 'none';
+      const realAnsBox = document.getElementById('realVivaAnswerBox');
+      if (realAnsBox) realAnsBox.style.display = 'none';
+      document.getElementById('modalFeedback').textContent = "";
+
+      const calWidget = document.getElementById('streakCalendarWidget');
+      if (calWidget) {
+        calWidget.style.display = (code === 'MOCK') ? 'block' : 'none';
+        renderStreakCalendar();
+      }
+
+      if (currentModalMode === 'viva') {
+        document.getElementById('quickTestChoicesBox').style.display = 'none';
+        document.getElementById('vivaInputBox').style.display = 'flex';
+        document.getElementById('modalSpeakerLabel').textContent = "👑 STEP 2 — END-OF-LEVEL BOSS VIVA (VOICE NOTE OR TYPE):";
+      } else {
+        document.getElementById('quickTestChoicesBox').style.display = 'flex';
+        document.getElementById('vivaInputBox').style.display = 'none';
+        document.getElementById('modalSpeakerLabel').textContent = (code === 'MOCK')
+          ? "📅 STEP 2 — PASS TODAY'S MOCK TEST TO STAMP NOV 24 ON YOUR STREAK CALENDAR:"
+          : "⚡ STEP 2 — PRACTICAL QUICK TEST (CHECK YOUR SCORE):";
+        renderQuickTestOptions(code);
+      }
+
+      // If user clicked the Streak Calendar / Daily Mock Test button, open directly to the Calendar + Mock Test view!
+      document.getElementById('stageModal').classList.add('open');
+      if (code === 'MOCK') {
+        switchToQuizStep();
+      } else {
+        switchToTeachStep();
+      }
+    }
+
+    function renderQuickTestOptions(code) {
+      const container = document.getElementById('mcqOptionsContainer');
+      const cfg = STAGE_QUICK_OPTIONS[code] || STAGE_QUICK_OPTIONS["1"];
+      container.innerHTML = cfg.options.map((optText, idx) => `
+        <button
+          onclick="checkQuickTestAnswer('${code}', ${idx}, this)"
+          style="width:100%;text-align:left;padding:11px 14px;border-radius:12px;background:#1e1b4b;border:2px solid #6366f1;color:#f8fafc;font-weight:700;font-size:13.5px;cursor:pointer;transition:0.2s;"
+        >${optText}</button>
+      `).join('');
+    }
+
+    async function checkQuickTestAnswer(code, chosenIdx, btnEl) {
+      const cfg = STAGE_QUICK_OPTIONS[code] || STAGE_QUICK_OPTIONS["1"];
+      const m = MENTORS[state.mentor] || MENTORS.ben10;
+      const fb = document.getElementById('modalFeedback');
+
+      let strongList = state.strong.split(',').map(s => s.trim()).filter(Boolean);
+      let weakList = state.weak.split(',').map(s => s.trim()).filter(Boolean);
+
+      if (chosenIdx === cfg.correctIdx) {
+        btnEl.style.background = "#15803d";
+        btnEl.style.borderColor = "#4ade80";
+        state.gems += 20;
+        state.battery = (code === 'MOCK') ? 100 : Math.min(100, state.battery + 5);
+        if (code === 'MOCK' && !state.todayMockDone) {
+          state.todayMockDone = true;
+          state.activeDays += 1;
+          localStorage.setItem('faai_today_mock_done', 'true');
+          localStorage.setItem('faai_active_days', state.activeDays);
+        }
+        localStorage.setItem('faai_gems', state.gems);
+        localStorage.setItem('faai_battery', state.battery);
+        renderStreakCalendar();
+
+        // Move topic to Strong list and remove from Weak list!
+        if (!strongList.includes(cfg.topicTag)) strongList.push(cfg.topicTag);
+        weakList = weakList.filter(w => w.toLowerCase() !== cfg.topicTag.toLowerCase());
+        state.strong = strongList.join(', ');
+        state.weak = weakList.length > 0 ? weakList.join(', ') : 'None (All Mastered!)';
+        syncUI();
+
+        const msg = `${m.praise(state.name)} Score: 100%! Your Streak Battery recharged to ${state.battery}% and '${cfg.topicTag}' is now in your STRONG skills list!`;
+        fb.style.color = "#4ade80";
+        fb.innerHTML = `✅ <b>100% CORRECT!</b> ${msg} (+20 💎 & ⚡ ${state.battery}%)`;
+        speakEnglish(msg, state.mentor);
+        markCurrentPedestalThreeStars();
+        const nxtBtn = document.getElementById('nextStageMapBtn');
+        if (nxtBtn) nxtBtn.style.display = 'block';
+      } else {
+        btnEl.style.background = "#991b1b";
+        btnEl.style.borderColor = "#f87171";
+
+        // Add topic to Weak list so Recall Stages & Daily Mock Test focus on it!
+        if (!weakList.includes(cfg.topicTag)) weakList.push(cfg.topicTag);
+        state.weak = weakList.join(', ');
+        syncUI();
+
+        const retryMsg = `Oops, not quite, ${state.name}! I added '${cfg.topicTag}' to your Weak Focus list so we practice it in the Recall Stage and Daily Mock Test! Try clicking the right answer or click 'Back to Lesson'!`;
+        fb.style.color = "#fca5a5";
+        fb.innerHTML = `🎯 <b>NEEDS POWER-UP:</b> ${retryMsg}`;
+        speakEnglish(retryMsg, state.mentor);
+      }
+
+      try {
+        await fetch('api/update_mentor.php', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            user_id: state.user_id,
+            spark_gems: state.gems,
+            strong_topics: state.strong,
+            weak_topics: state.weak
+          })
+        });
+      } catch (e) {}
+    }
+
+    function switchToTeachStep() {
+      currentModalStep = "teach";
+      document.getElementById('lessonTeachView').style.display = 'flex';
+      document.getElementById('lessonQuizView').style.display = 'none';
+      const pill = document.getElementById('modalStepPill');
+      pill.textContent = "📖 STEP 1: MENTOR LESSON";
+      pill.style.background = "#0284c7";
+      const teachSpeech = document.getElementById('teachStoryText').textContent.replace(/"/g, '');
+      speakEnglish(teachSpeech, state.mentor);
+    }
+
+    function switchToQuizStep() {
+      currentModalStep = "quiz";
+      document.getElementById('lessonTeachView').style.display = 'none';
+      document.getElementById('lessonQuizView').style.display = 'flex';
+      const pill = document.getElementById('modalStepPill');
+      pill.textContent = "🎯 STEP 2: QUICK TEST & VIVA";
+      pill.style.background = "#16a34a";
+      const quizSpeech = document.getElementById('modalQuestionText').textContent.replace(/"/g, '');
+      speakEnglish(quizSpeech, state.mentor);
+    }
+
+    // "BE THE MACHINE!" (First-Person Role-Play Empathy Method) Configuration per Stage
+    const BE_MACHINE_GAMES = {
+      "1": {
+        prompt: "🖐️ ROUND 1 (BY HAND): Tap all 16 Gold Coins 🪙 to count them one-by-one in 6s!",
+        targetIcon: "🪙",
+        aiBtnLabel: "🧮 USE ABACUS BEAD-GROUPING (0.4s!)",
+        aiSuccessMsg: "⚡ ABACUS POWER! Instead of counting 16 coins one-by-one, sliding 1 Ten-Bead + 1 Five-Bead + 1 One-Bead grouped all 16 in 0.4s!"
+      },
+      "2": {
+        prompt: "🖐️ ROUND 1 (MANUAL MATH): Tap all 16 Number Tables 🔢 by hand before 6s runs out!",
+        targetIcon: "🔢",
+        aiBtnLabel: "⚙️ SPIN BABBAGE'S GEAR ENGINE (0.4s!)",
+        aiSuccessMsg: "⚙️ MECHANICAL GEAR POWER! Turning Babbage's interlocking metal gears calculated all 16 math tables automatically with zero mistakes!"
+      },
+      "3": {
+        prompt: "🖐️ ROUND 1 (HUMAN SWITCHING): Tap all 16 Vacuum Bulbs 💡 by hand in 6s!",
+        targetIcon: "💡",
+        aiBtnLabel: "🏢 ACTIVATE ENIAC ELECTRIC TUBES (0.4s!)",
+        aiSuccessMsg: "⚡ ENIAC ELECTRIC POWER! Electricity travels at light speed—ENIAC switched all 18,000 vacuum tubes 5,000 times per second!"
+      },
+      "5": {
+        prompt: "🖐️ ROUND 1 (GIANT BULB WIRING): Tap all 16 Circuit Nodes 🔌 by hand in 6s!",
+        targetIcon: "🔌",
+        aiBtnLabel: "🔲 ACTIVATE SILICON MICROCHIP (0.2s!)",
+        aiSuccessMsg: "🔬 SILICON MICROCHIP POWER! Billions of microscopic transistors on a tiny silicon chip switched all 16 circuits in 0.001 seconds!"
+      },
+      "6": {
+        prompt: "🖐️ ROUND 1 (SLOW TYPING): Tap all 16 Input Signals ⌨️ by hand in 6s!",
+        targetIcon: "⌨️",
+        aiBtnLabel: "💻 ACTIVATE CPU TURBO PROCESSOR (0.3s!)",
+        aiSuccessMsg: "💻 CPU BRAIN POWER! Your CPU microchip processed all 16 Input signals into screen Output instantly!"
+      },
+      "7": {
+        prompt: "🖐️ ROUND 1 (MESSENGER PIGEON): Tap all 16 Letters ✉️ to deliver them by hand in 6s!",
+        targetIcon: "✉️",
+        aiBtnLabel: "🌐 BEAM VIA WI-FI & INTERNET (0.2s!)",
+        aiSuccessMsg: "🌐 INTERNET & WI-FI POWER! Wireless radio waves beamed all 16 messages across the globe in a split second!"
+      },
+      "9": {
+        prompt: "🖐️ ROUND 1 (FARMER BY HAND): Tap the Sick Leaves 🍂 among Healthy Leaves 🌿 in 6s!",
+        targetIcon: "🍂",
+        aiBtnLabel: "🤖 ACTIVATE AI COMPUTER VISION SCANNER (0.4s!)",
+        aiSuccessMsg: "🤖 AI NEURAL SCANNER POWER! While a human hand ran out of time, AI Computer Vision scanned all 16 crop leaves and spotted every diseased leaf in 0.4 seconds!"
+      },
+      "V1": {
+        prompt: "🖐️ ERA 1 VIVA PREP: Try checking all 16 Old Tech Parts 🏛️ by hand in 6s!",
+        targetIcon: "🏛️",
+        aiBtnLabel: "👑 VIEW ERA 1 OLD TECH EVOLUTION (1 ➔ 2 ➔ 3)",
+        aiSuccessMsg: "👑 ERA 1 MASTERED! You reviewed Abacus Beads ➔ Babbage Gears ➔ Giant 30-Ton ENIAC! Click the green button below to start your Era 1 Boss Viva!"
+      },
+      "V2": {
+        prompt: "🖐️ ERA 2 VIVA PREP: Try sorting all 16 Computer Parts 💻 by hand in 6s!",
+        targetIcon: "💻",
+        aiBtnLabel: "👑 VIEW HARDWARE vs. SOFTWARE DIAGRAM",
+        aiSuccessMsg: "👑 ERA 2 MASTERED! Hardware is the physical body you touch, and Software is the apps inside! Click the green button below for your Era 2 Boss Viva!"
+      },
+      "V3": {
+        prompt: "🖐️ ERA 3 VIVA PREP: Try inspecting all 16 Village Crop Leaves 🍂 by hand in 6s!",
+        targetIcon: "🍂",
+        aiBtnLabel: "🏆 ACTIVATE SMART VILLAGE AI NEURAL BRAIN",
+        aiSuccessMsg: "🏆 ERA 3 MASTERED! AI Computer Vision & Neural Networks help farmers and villages! Click the green button below for your Grand AI Viva!"
+      },
+      "DEFAULT": {
+        prompt: "🖐️ ROUND 1 (HUMAN BY HAND): Tap as many Tech Data Blocks 🍂 as you can in 6s!",
+        targetIcon: "🍂",
+        aiBtnLabel: "🤖 ACTIVATE AI NEURAL TURBO SCANNER (0.4s!)",
+        aiSuccessMsg: "🤖 AI SUPERPOWER! You felt how tiring manual work is—and saw how AI Neural Networks process all 16 items in 0.4 seconds!"
+      }
+    };
+
+    let bmInterval = null;
+    let bmTimeLeft = 6.0;
+    let bmSortedCount = 0;
+    let bmTotalTargets = 16;
+    let bmActive = false;
+
+    function startBeTheMachineGame() {
+      const arena = document.getElementById('beMachineArena');
+      if (!arena) return;
+      arena.style.display = 'flex';
+
+      const cfg = BE_MACHINE_GAMES[currentModalStageCode] || BE_MACHINE_GAMES["DEFAULT"];
+      document.getElementById('bmTaskPrompt').textContent = cfg.prompt;
+      const aiBtn = document.getElementById('bmAiTurboBtn');
+      aiBtn.style.display = 'inline-block';
+      aiBtn.textContent = cfg.aiBtnLabel;
+
+      bmTimeLeft = 6.0;
+      bmSortedCount = 0;
+      bmTotalTargets = 16;
+      bmActive = true;
+
+      document.getElementById('bmTimer').textContent = bmTimeLeft.toFixed(1) + "s";
+      document.getElementById('bmScore').textContent = `0 / ${bmTotalTargets}`;
+      document.getElementById('bmStatusMsg').style.color = "#fde047";
+      document.getElementById('bmStatusMsg').textContent = "⏳ Hurry! Tap the items one-by-one with your finger/mouse before 6.0s runs out!";
+
+      const grid = document.getElementById('bmItemsGrid');
+      grid.style.display = 'grid';
+      const showcase = document.getElementById('machineWorkingShowcase');
+      if (showcase) showcase.classList.remove('active');
+      let cellsHtml = "";
+      for (let i = 0; i < 16; i++) {
+        cellsHtml += `
+          <button
+            class="bm-cell-btn"
+            onclick="tapBeMachineItem(this)"
+            style="height:34px;border-radius:8px;background:#1e1b4b;border:2px solid #6366f1;font-size:17px;cursor:pointer;transition:0.15s;"
+          >${cfg.targetIcon}</button>
+        `;
+      }
+      grid.innerHTML = cellsHtml;
+
+      if (bmInterval) clearInterval(bmInterval);
+      bmInterval = setInterval(() => {
+        if (!bmActive) return;
+        bmTimeLeft -= 0.1;
+        if (bmTimeLeft <= 0) {
+          bmTimeLeft = 0;
+          bmActive = false;
+          clearInterval(bmInterval);
+          document.getElementById('bmTimer').textContent = "0.0s (TIME UP!)";
+          const msg = `Phew! Doing it manually by hand, you only finished ${bmSortedCount} out of 16 before time ran out! Now click the glowing blue '${cfg.aiBtnLabel}' button to see how fast the Machine/AI does it!`;
+          document.getElementById('bmStatusMsg').style.color = "#fca5a5";
+          document.getElementById('bmStatusMsg').textContent = "⏰ " + msg;
+          speakEnglish(msg, state.mentor);
+        } else {
+          document.getElementById('bmTimer').textContent = bmTimeLeft.toFixed(1) + "s";
+        }
+      }, 100);
+    }
+
+    function tapBeMachineItem(btn) {
+      if (!bmActive || btn.dataset.done === "1") return;
+      btn.dataset.done = "1";
+      btn.style.background = "#15803d";
+      btn.style.borderColor = "#4ade80";
+      btn.textContent = "✅";
+      bmSortedCount += 1;
+      document.getElementById('bmScore').textContent = `${bmSortedCount} / ${bmTotalTargets}`;
+    }
+
+    // Animated Visual Picture of the Exact Machine + Side-by-Side Mentor Explanation for Each Stage!
+    const MACHINE_VISUAL_SHOWCASES = {
+      "1": {
+        title: "🧮 ANCIENT WOODEN ABACUS IN ACTION:",
+        step1: "1️⃣ <b>First (Tens Rod):</b> 1 Bottom Bead slides UP = <b>10</b>",
+        step2: "2️⃣ <b>Second (Top Bead):</b> 1 Heaven Bead slides DOWN = <b>+5 (15)</b>",
+        step3: "3️⃣ <b>Third (Bottom Bead):</b> 1 Earth Bead slides UP = <b>+1 (Total = 16!)</b>",
+        voiceExplanation: "Watch the Abacus step by step! First, on the Tens rod, 1 bead slides up to make 10. Second, on the Ones rod, 1 top bead slides down to add 5. Third, 1 bottom bead slides up to add 1, giving 16!",
+        svgHtml: `
+          <svg width="260" height="145" viewBox="0 0 260 145">
+            <rect x="20" y="10" width="220" height="125" rx="8" fill="#1e1b4b" stroke="#d97706" stroke-width="6"/>
+            <line x1="20" y1="52" x2="240" y2="52" stroke="#f59e0b" stroke-width="5"/>
+            <line x1="75" y1="14" x2="75" y2="130" stroke="#94a3b8" stroke-width="4"/>
+            <line x1="130" y1="14" x2="130" y2="130" stroke="#94a3b8" stroke-width="4"/>
+            <line x1="185" y1="14" x2="185" y2="130" stroke="#94a3b8" stroke-width="4"/>
+            <text x="75" y="128" fill="#cbd5e1" font-size="10" font-weight="800" text-anchor="middle">100s (0)</text>
+            <text x="130" y="128" fill="#4ade80" font-size="10" font-weight="900" text-anchor="middle">1. Tens (=10)</text>
+            <text x="185" y="128" fill="#fde047" font-size="10" font-weight="900" text-anchor="middle">2&amp;3. Ones (+6)</text>
+            <ellipse cx="75" cy="26" rx="18" ry="8" fill="#64748b"/>
+            <ellipse cx="75" cy="95" rx="18" ry="8" fill="#64748b"/>
+            <ellipse cx="75" cy="112" rx="18" ry="8" fill="#64748b"/>
+            <!-- Step 1: Tens bead moves at 0s -->
+            <ellipse cx="130" cy="26" rx="18" ry="8" fill="#64748b"/>
+            <ellipse id="abacusBead1" cx="130" cy="92" rx="20" ry="9" fill="#22c55e" stroke="#fff" stroke-width="2" style="transition: transform 0.6s ease;"/>
+            <ellipse cx="130" cy="112" rx="18" ry="8" fill="#64748b"/>
+            <!-- Step 2 & 3: Ones beads move at 1.4s and 2.8s -->
+            <ellipse id="abacusBead2" cx="185" cy="24" rx="20" ry="9" fill="#eab308" stroke="#fff" stroke-width="2" style="transition: transform 0.6s ease;"/>
+            <ellipse id="abacusBead3" cx="185" cy="92" rx="20" ry="9" fill="#22c55e" stroke="#fff" stroke-width="2" style="transition: transform 0.6s ease;"/>
+            <ellipse cx="185" cy="112" rx="18" ry="8" fill="#64748b"/>
+            <text id="abacusLiveSum" x="130" y="22" fill="#fde047" font-size="11" font-weight="900" text-anchor="middle">COUNT: 0</text>
+          </svg>
+        `
+      },
+      "2": {
+        title: "⚙️ BABBAGE'S GEAR ENGINE (1 ➔ 2 ➔ 3):",
+        step1: "1️⃣ <b>First (Yellow Input Wheel):</b> Hand crank spins the Yellow Gear first",
+        step2: "2️⃣ <b>Then (Orange Carry Wheel):</b> Yellow teeth push & spin the Orange Gear",
+        step3: "3️⃣ <b>Finally (Green Output Wheel):</b> Orange teeth turn the Green Result Wheel!",
+        voiceExplanation: "Watch the gears engage one by one! First, only the Yellow Input Gear spins. Second, its teeth catch the middle Orange Carry Gear and make it turn. Third, the Orange Gear drives the Green Output Wheel to solve the math!",
+        svgHtml: `
+          <svg width="260" height="145" viewBox="0 0 260 145">
+            <rect x="10" y="10" width="240" height="125" rx="10" fill="#1c1917" stroke="#f59e0b" stroke-width="3"/>
+            <!-- 1. Yellow Gear (Left) -->
+            <g id="babbageGearYellow" style="transform-origin: 70px 66px;">
+              <circle cx="70" cy="66" r="31" fill="#ca8a04" stroke="#fde047" stroke-width="5" stroke-dasharray="10 6"/>
+              <circle cx="70" cy="66" r="11" fill="#1c1917" stroke="#fde047" stroke-width="2"/>
+            </g>
+            <text x="70" y="112" fill="#fde047" font-size="9.5" font-weight="900" text-anchor="middle">1. YELLOW</text>
+            <!-- 2. Orange Gear (Middle) -->
+            <g id="babbageGearOrange" style="transform-origin: 132px 66px; opacity: 0.45;">
+              <circle cx="132" cy="66" r="27" fill="#ea580c" stroke="#fed7aa" stroke-width="5" stroke-dasharray="9 5"/>
+              <circle cx="132" cy="66" r="9" fill="#1c1917" stroke="#fed7aa" stroke-width="2"/>
+            </g>
+            <text x="132" y="112" fill="#fb923c" font-size="9.5" font-weight="900" text-anchor="middle">2. ORANGE</text>
+            <!-- 3. Green Gear (Right) -->
+            <g id="babbageGearGreen" style="transform-origin: 193px 66px; opacity: 0.45;">
+              <circle cx="193" cy="66" r="29" fill="#16a34a" stroke="#86efac" stroke-width="5" stroke-dasharray="10 6"/>
+              <circle cx="193" cy="66" r="11" fill="#1c1917" stroke="#86efac" stroke-width="2"/>
+            </g>
+            <text x="193" y="112" fill="#4ade80" font-size="9.5" font-weight="900" text-anchor="middle">3. GREEN</text>
+            <text id="gearStageStatus" x="130" y="129" fill="#fde047" font-size="10.5" font-weight="900" text-anchor="middle">▶ STEP 1: YELLOW GEAR SPINNING...</text>
+          </svg>
+        `
+      },
+      "3": {
+        title: "🏢 ENIAC PUNCH CARD (INSERT=ON / REMOVE=OFF):",
+        step1: "1️⃣ <b>While Inserting Card:</b> Card slides IN; holes <code>[● ○ ● ●]</code> let pins touch",
+        step2: "2️⃣ <b>Vacuum Tubes Turn ON:</b> Tubes with holes glow bright <b>ON (1 0 1 1)</b>!",
+        step3: "3️⃣ <b>While Removing Card:</b> Card slides OUT; electricity stops & tubes turn <b>OFF (0 0 0 0)</b>!",
+        voiceExplanation: "Watch what happens when we insert and remove the Punch Card! When the Punch Card slides IN, metal pins pass through the punched holes and switch Vacuum Tubes 1, 3, and 4 ON! When we remove the Punch Card OUT, the circuit breaks and all Vacuum Tubes turn OFF! Click the Insert or Remove button to test it yourself!",
+        svgHtml: `
+          <div style="width:100%;height:100%;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:6px;">
+            <svg width="250" height="108" viewBox="0 0 250 108">
+              <!-- Reader Slot Box -->
+              <rect x="82" y="12" width="16" height="74" rx="3" fill="#334155" stroke="#38bdf8" stroke-width="2"/>
+              <text x="50" y="11" fill="#fde047" font-size="8.5" font-weight="900" text-anchor="middle">PUNCH CARD</text>
+              <!-- Sliding Paper Punch Card -->
+              <g id="eniacPunchCardGroup" style="transition: transform 0.65s ease; transform: translateX(0px);">
+                <rect x="8" y="18" width="66" height="62" rx="4" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+                <!-- Holes: Row 1 (Hole), Row 2 (No Hole), Row 3 (Hole), Row 4 (Hole) -->
+                <circle cx="58" cy="28" r="4" fill="#0f172a"/>
+                <circle cx="58" cy="42" r="4" fill="none" stroke="#d97706" stroke-width="1" stroke-dasharray="2 2"/>
+                <circle cx="58" cy="56" r="4" fill="#0f172a"/>
+                <circle cx="58" cy="70" r="4" fill="#0f172a"/>
+                <text x="32" y="52" fill="#78350f" font-size="8" font-weight="900" text-anchor="middle">CODE</text>
+              </g>
+              <!-- 4 Glass Vacuum Tubes (T1, T2, T3, T4) -->
+              <rect id="vTube1" x="112" y="18" width="26" height="54" rx="12" fill="#334155" stroke="#64748b" stroke-width="2"/>
+              <text id="vTubeTxt1" x="125" y="84" fill="#94a3b8" font-size="8.5" font-weight="900" text-anchor="middle">OFF(0)</text>
+
+              <rect id="vTube2" x="146" y="18" width="26" height="54" rx="12" fill="#334155" stroke="#64748b" stroke-width="2"/>
+              <text id="vTubeTxt2" x="159" y="84" fill="#94a3b8" font-size="8.5" font-weight="900" text-anchor="middle">OFF(0)</text>
+
+              <rect id="vTube3" x="180" y="18" width="26" height="54" rx="12" fill="#334155" stroke="#64748b" stroke-width="2"/>
+              <text id="vTubeTxt3" x="193" y="84" fill="#94a3b8" font-size="8.5" font-weight="900" text-anchor="middle">OFF(0)</text>
+
+              <rect id="vTube4" x="214" y="18" width="26" height="54" rx="12" fill="#334155" stroke="#64748b" stroke-width="2"/>
+              <text id="vTubeTxt4" x="227" y="84" fill="#94a3b8" font-size="8.5" font-weight="900" text-anchor="middle">OFF(0)</text>
+
+              <text id="eniacCardStateLabel" x="125" y="102" fill="#fde047" font-size="9.5" font-weight="900" text-anchor="middle">⏳ INSERTING PUNCH CARD...</text>
+            </svg>
+            <div style="display:flex;gap:8px;margin-top:-4px;">
+              <button onclick="setPunchCardInserted(true)" style="background:#16a34a;color:#fff;border:1px solid #86efac;padding:3px 10px;border-radius:8px;font-size:10.5px;font-weight:900;cursor:pointer;">▶ Insert Card (ON)</button>
+              <button onclick="setPunchCardInserted(false)" style="background:#dc2626;color:#fff;border:1px solid #fca5a5;padding:3px 10px;border-radius:8px;font-size:10.5px;font-weight:900;cursor:pointer;">⏏ Remove Card (OFF)</button>
+            </div>
+          </div>
+        `
+      },
+      "5": {
+        title: "🔲 SILICON MICROCHIP (BILLIONS OF SWITCHES):",
+        step1: "1️⃣ <b>Tiny Silicon Square:</b> Shrinks 18,000 giant glass tubes onto 1 fingernail chip",
+        step2: "2️⃣ <b>Gold Circuit Pins:</b> Electric pulses race across microscopic paths",
+        step3: "3️⃣ <b>Result:</b> Runs your smartphone millions of times faster than ENIAC!",
+        voiceExplanation: "Look inside the Silicon Microchip! Instead of 18,000 hot glass bulbs, billions of microscopic switches etched onto a tiny square of silicon flash electricity across gold circuit paths in a millionth of a second!",
+        svgHtml: `
+          <svg width="260" height="145" viewBox="0 0 260 145">
+            <rect x="10" y="10" width="240" height="125" rx="10" fill="#042f2e" stroke="#2dd4bf" stroke-width="2"/>
+            <!-- Circuit Traces -->
+            <line x1="20" y1="45" x2="240" y2="45" stroke="#14b8a6" stroke-width="2" stroke-dasharray="8 4"/>
+            <line x1="20" y1="72" x2="240" y2="72" stroke="#22d3ee" stroke-width="3"/>
+            <line x1="20" y1="100" x2="240" y2="100" stroke="#14b8a6" stroke-width="2" stroke-dasharray="8 4"/>
+            <!-- Central Silicon CPU Die -->
+            <rect x="85" y="28" width="90" height="88" rx="8" fill="#0f172a" stroke="#fde047" stroke-width="3" style="animation: pulseGlow 1.2s infinite;"/>
+            <rect x="98" y="41" width="64" height="62" rx="4" fill="#1e1b4b" stroke="#38bdf8" stroke-width="2"/>
+            <text x="130" y="70" fill="#4ade80" font-size="11" font-weight="900" text-anchor="middle">SILICON</text>
+            <text x="130" y="86" fill="#fde047" font-size="9" font-weight="800" text-anchor="middle">10B SWITCHES</text>
+          </svg>
+        `
+      },
+      "6": {
+        title: "💻 INPUT ➔ CPU BRAIN ➔ SCREEN OUTPUT:",
+        step1: "1️⃣ <b>INPUT (Keyboard):</b> You press keys <code>'A I'</code> which turn into electric signals",
+        step2: "2️⃣ <b>CPU BRAIN (Microchip):</b> Processes the binary code <code>01000001</code>",
+        step3: "3️⃣ <b>OUTPUT (Screen):</b> Displays the bright letters & voice on your monitor!",
+        voiceExplanation: "Watch the 3-step computer pipeline working live! On the left, the Keyboard sends your typing as INPUT. In the middle, the CPU Microchip brain processes the code. On the right, the Monitor Screen shows the OUTPUT!",
+        svgHtml: `
+          <svg width="260" height="145" viewBox="0 0 260 145">
+            <!-- Input Box -->
+            <rect x="14" y="38" width="64" height="66" rx="8" fill="#1e1b4b" stroke="#38bdf8" stroke-width="2.5"/>
+            <text x="46" y="66" fill="#38bdf8" font-size="18" text-anchor="middle">⌨️</text>
+            <text x="46" y="90" fill="#fff" font-size="10" font-weight="900" text-anchor="middle">1. INPUT</text>
+            <!-- Arrow 1 -->
+            <line x1="80" y1="72" x2="96" y2="72" stroke="#4ade80" stroke-width="4"/>
+            <!-- CPU Box -->
+            <rect x="98" y="32" width="66" height="78" rx="10" fill="#14532d" stroke="#4ade80" stroke-width="3" style="animation: pulseGlow 1.2s infinite;"/>
+            <text x="131" y="64" fill="#fde047" font-size="20" text-anchor="middle">🧠</text>
+            <text x="131" y="92" fill="#fff" font-size="10" font-weight="900" text-anchor="middle">2. CPU</text>
+            <!-- Arrow 2 -->
+            <line x1="166" y1="72" x2="182" y2="72" stroke="#fde047" stroke-width="4"/>
+            <!-- Output Box -->
+            <rect x="184" y="38" width="64" height="66" rx="8" fill="#1e1b4b" stroke="#facc15" stroke-width="2.5"/>
+            <text x="216" y="66" fill="#fde047" font-size="18" text-anchor="middle">🖥️</text>
+            <text x="216" y="90" fill="#fff" font-size="10" font-weight="900" text-anchor="middle">3. OUTPUT</text>
+          </svg>
+        `
+      },
+      "7": {
+        title: "🌐 WI-FI & GLOBAL INTERNET WAVE BEAM:",
+        step1: "1️⃣ <b>Your Phone:</b> Turns your message into invisible Radio / Wi-Fi waves",
+        step2: "2️⃣ <b>Cell Tower & Internet Router:</b> Routes data across the world at light speed",
+        step3: "3️⃣ <b>Friend's Phone:</b> Receives all 16 messages in 0.2 seconds with zero wires!",
+        voiceExplanation: "Look at how Wi-Fi and the Internet work! Your phone beams invisible radio waves through the air to the wireless tower, which shoots the signal through the global Internet straight to your friend's phone!",
+        svgHtml: `
+          <svg width="260" height="145" viewBox="0 0 260 145">
+            <rect x="16" y="45" width="44" height="68" rx="8" fill="#1e1b4b" stroke="#38bdf8" stroke-width="2.5"/>
+            <text x="38" y="84" font-size="22" text-anchor="middle">📱</text>
+            <!-- Wireless Waves -->
+            <path d="M 66 75 Q 98 35, 130 75 T 194 75" fill="none" stroke="#4ade80" stroke-width="4" stroke-dasharray="8 4"/>
+            <circle cx="130" cy="52" r="22" fill="#0284c7" stroke="#fff" stroke-width="2" style="animation: pulseGlow 1.2s infinite;"/>
+            <text x="130" y="59" font-size="18" text-anchor="middle">🌐</text>
+            <rect x="200" y="45" width="44" height="68" rx="8" fill="#14532d" stroke="#4ade80" stroke-width="2.5"/>
+            <text x="222" y="84" font-size="22" text-anchor="middle">📲</text>
+            <text x="130" y="130" fill="#7dd3fc" font-size="10" font-weight="900" text-anchor="middle">📡 WIRELESS WI-FI &amp; INTERNET BEAM</text>
+          </svg>
+        `
+      },
+      "V1": {
+        title: "👑 ERA 1 OLD TECH TIMELINE (1 ➔ 2 ➔ 3):",
+        step1: "1️⃣ <b>Abacus (Beads):</b> Small wooden frame, moved manually by human fingers",
+        step2: "2️⃣ <b>Babbage Engine (Gears):</b> Heavy brass gears turned by hand cranks",
+        step3: "3️⃣ <b>1945 ENIAC (30 Tons!):</b> Room-sized giant with 18,000 hot glass vacuum tubes!",
+        voiceExplanation: "Here is why people could never carry the first electric computer in a school bag! Stage 1 was the wooden Abacus. Stage 2 was Babbage's heavy metal gear machine. And Stage 3 was ENIAC, which used 18,000 hot glass vacuum tubes, weighed 30 tons, and filled an entire room!",
+        svgHtml: `
+          <svg width="260" height="145" viewBox="0 0 260 145">
+            <!-- 1. Abacus -->
+            <rect x="12" y="34" width="64" height="74" rx="8" fill="#1e1b4b" stroke="#f59e0b" stroke-width="2.5"/>
+            <text x="44" y="64" font-size="20" text-anchor="middle">🧮</text>
+            <text x="44" y="86" fill="#fde047" font-size="9.5" font-weight="900" text-anchor="middle">1. ABACUS</text>
+            <text x="44" y="99" fill="#cbd5e1" font-size="8" text-anchor="middle">(Hand Beads)</text>
+            <!-- Arrow -->
+            <text x="85" y="74" fill="#4ade80" font-size="14" font-weight="900" text-anchor="middle">➔</text>
+            <!-- 2. Babbage Gears -->
+            <rect x="96" y="34" width="64" height="74" rx="8" fill="#1e1b4b" stroke="#fb923c" stroke-width="2.5"/>
+            <text x="128" y="64" font-size="20" text-anchor="middle">⚙️</text>
+            <text x="128" y="86" fill="#fb923c" font-size="9.5" font-weight="900" text-anchor="middle">2. GEARS</text>
+            <text x="128" y="99" fill="#cbd5e1" font-size="8" text-anchor="middle">(Metal Crank)</text>
+            <!-- Arrow -->
+            <text x="169" y="74" fill="#4ade80" font-size="14" font-weight="900" text-anchor="middle">➔</text>
+            <!-- 3. Giant 30-Ton ENIAC -->
+            <rect x="180" y="24" width="68" height="88" rx="8" fill="#14532d" stroke="#4ade80" stroke-width="3" style="animation: pulseGlow 1.2s infinite;"/>
+            <text x="214" y="54" font-size="22" text-anchor="middle">🏢</text>
+            <text x="214" y="76" fill="#4ade80" font-size="9.5" font-weight="900" text-anchor="middle">3. ENIAC</text>
+            <text x="214" y="90" fill="#fde047" font-size="8.5" font-weight="900" text-anchor="middle">30 TONS!</text>
+            <text x="214" y="102" fill="#fff" font-size="7.5" text-anchor="middle">18,000 Tubes</text>
+            <text x="130" y="132" fill="#fde047" font-size="9.5" font-weight="900" text-anchor="middle">👑 ERA 1 VIVA ANSWER: ENIAC WAS ROOM-SIZED!</text>
+          </svg>
+        `
+      },
+      "V2": {
+        title: "👑 ERA 2 VIVA: HARDWARE vs. SOFTWARE:",
+        step1: "1️⃣ <b>HARDWARE (Left):</b> Physical body you can <b>TOUCH</b> (Keyboard, Screen, Mouse)",
+        step2: "2️⃣ <b>SOFTWARE (Right):</b> Invisible <b>APPS &amp; CODE</b> inside (Games, Browser, OS)",
+        step3: "3️⃣ <b>Teamwork:</b> Software gives the instructions; Hardware does the physical work!",
+        voiceExplanation: "Here is the exact answer for your Era 2 Boss Viva! On the left is Hardware: the physical parts of a computer you can touch with your hands, like the Keyboard and Monitor Screen. On the right is Software: the apps, games, and code instructions running inside!",
+        svgHtml: `
+          <svg width="260" height="145" viewBox="0 0 260 145">
+            <!-- Hardware Side -->
+            <rect x="14" y="22" width="106" height="92" rx="10" fill="#1e1b4b" stroke="#38bdf8" stroke-width="3"/>
+            <text x="67" y="42" fill="#38bdf8" font-size="10.5" font-weight="900" text-anchor="middle">1. HARDWARE</text>
+            <text x="67" y="68" font-size="22" text-anchor="middle">⌨️ 🖥️</text>
+            <text x="67" y="88" fill="#fff" font-size="9" font-weight="800" text-anchor="middle">Physical Body</text>
+            <text x="67" y="102" fill="#7dd3fc" font-size="8.5" font-weight="900" text-anchor="middle">(CAN TOUCH!)</text>
+            <!-- Plus Sign -->
+            <text x="130" y="74" fill="#fde047" font-size="18" font-weight="900" text-anchor="middle">+</text>
+            <!-- Software Side -->
+            <rect x="140" y="22" width="106" height="92" rx="10" fill="#14532d" stroke="#4ade80" stroke-width="3" style="animation: pulseGlow 1.3s infinite;"/>
+            <text x="193" y="42" fill="#4ade80" font-size="10.5" font-weight="900" text-anchor="middle">2. SOFTWARE</text>
+            <text x="193" y="68" font-size="22" text-anchor="middle">📱 🎮</text>
+            <text x="193" y="88" fill="#fff" font-size="9" font-weight="800" text-anchor="middle">Apps &amp; Code</text>
+            <text x="193" y="102" fill="#86efac" font-size="8.5" font-weight="900" text-anchor="middle">(INSTRUCTIONS!)</text>
+            <text x="130" y="132" fill="#fde047" font-size="9.5" font-weight="900" text-anchor="middle">👑 ERA 2 VIVA: BODY (HARDWARE) + APPS (SOFTWARE)</text>
+          </svg>
+        `
+      },
+      "DEFAULT": {
+        title: "🤖 AI COMPUTER VISION & NEURAL NETWORK:",
+        step1: "1️⃣ <b>AI Camera Lens:</b> Scans the pixels, shapes, and colors of the crop leaf",
+        step2: "2️⃣ <b>Neural Network Brain:</b> Connects 3 layers of digital brain nodes trained on data",
+        step3: "3️⃣ <b>Smart Decision:</b> Spots every sick leaf (99% match) in 0.4s to help the farmer!",
+        voiceExplanation: "Watch the AI Neural Network working live! On the left, the AI camera scans the crop leaf. In the middle, glowing Neural Network brain nodes compare the pattern against thousands of training photos and instantly diagnose the leaf!",
+        svgHtml: `
+          <svg width="260" height="145" viewBox="0 0 260 145">
+            <!-- Leaf Input -->
+            <rect x="14" y="40" width="52" height="64" rx="8" fill="#14532d" stroke="#4ade80" stroke-width="2"/>
+            <text x="40" y="78" font-size="24" text-anchor="middle">🌿</text>
+            <!-- Neural Network Connections -->
+            <line x1="66" y1="72" x2="105" y2="36" stroke="#38bdf8" stroke-width="2"/>
+            <line x1="66" y1="72" x2="105" y2="72" stroke="#4ade80" stroke-width="2.5"/>
+            <line x1="66" y1="72" x2="105" y2="108" stroke="#38bdf8" stroke-width="2"/>
+            <line x1="105" y1="36" x2="155" y2="52" stroke="#a855f7" stroke-width="2"/>
+            <line x1="105" y1="72" x2="155" y2="52" stroke="#4ade80" stroke-width="2.5"/>
+            <line x1="105" y1="72" x2="155" y2="92" stroke="#4ade80" stroke-width="2.5"/>
+            <line x1="105" y1="108" x2="155" y2="92" stroke="#a855f7" stroke-width="2"/>
+            <line x1="155" y1="52" x2="195" y2="72" stroke="#fde047" stroke-width="3"/>
+            <line x1="155" y1="92" x2="195" y2="72" stroke="#fde047" stroke-width="3"/>
+            <!-- Neural Nodes -->
+            <circle cx="105" cy="36" r="9" fill="#0284c7" stroke="#fff" stroke-width="2"/>
+            <circle cx="105" cy="72" r="9" fill="#22c55e" stroke="#fff" stroke-width="2" style="animation: pulseGlow 1s infinite;"/>
+            <circle cx="105" cy="108" r="9" fill="#0284c7" stroke="#fff" stroke-width="2"/>
+            <circle cx="155" cy="52" r="10" fill="#9333ea" stroke="#fff" stroke-width="2"/>
+            <circle cx="155" cy="92" r="10" fill="#22c55e" stroke="#fff" stroke-width="2" style="animation: pulseGlow 1s infinite;"/>
+            <!-- AI Output Badge -->
+            <rect x="195" y="44" width="54" height="56" rx="10" fill="#15803d" stroke="#fde047" stroke-width="2.5"/>
+            <text x="222" y="70" fill="#fff" font-size="11" font-weight="900" text-anchor="middle">AI 99%</text>
+            <text x="222" y="86" fill="#fde047" font-size="9" font-weight="900" text-anchor="middle">SORTED!</text>
+          </svg>
+        `
+      }
+    };
+
+    let machineSeqTimers = [];
+
+    function clearMachineSeqTimers() {
+      machineSeqTimers.forEach(t => clearTimeout(t));
+      machineSeqTimers = [];
+    }
+
+    function highlightStepCard(stepNum) {
+      ['machineStep1', 'machineStep2', 'machineStep3'].forEach((id, idx) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (idx + 1 === stepNum) {
+          el.style.background = "rgba(34, 197, 94, 0.28)";
+          el.style.boxShadow = "0 0 12px rgba(74, 222, 128, 0.5)";
+          el.style.transform = "scale(1.02)";
+        } else {
+          el.style.background = "rgba(30, 27, 75, 0.85)";
+          el.style.boxShadow = "none";
+          el.style.transform = "scale(1)";
+        }
+      });
+    }
+
+    // Interactive Insert Card (ON) vs. Remove Card (OFF) for ENIAC Stage 3 & R1!
+    function setPunchCardInserted(isInserted) {
+      const cardGrp = document.getElementById('eniacPunchCardGroup');
+      const lbl = document.getElementById('eniacCardStateLabel');
+      if (!cardGrp) return;
+
+      // Holes pattern: Tube 1 (Hole=ON), Tube 2 (No Hole=OFF), Tube 3 (Hole=ON), Tube 4 (Hole=ON)
+      const activePattern = [true, false, true, true];
+
+      if (isInserted) {
+        // Slide Punch Card INTO reader slot
+        cardGrp.style.transform = "translateX(24px)";
+        highlightStepCard(1);
+        if (lbl) {
+          lbl.textContent = "▶ CARD INSERTED: PINS TOUCH HOLES ➔ TUBES 1, 3, 4 ON!";
+          lbl.setAttribute("fill", "#4ade80");
+        }
+        setTimeout(() => {
+          highlightStepCard(2);
+          activePattern.forEach((isOn, idx) => {
+            const tRect = document.getElementById('vTube' + (idx + 1));
+            const tTxt = document.getElementById('vTubeTxt' + (idx + 1));
+            if (tRect && tTxt) {
+              if (isOn) {
+                tRect.setAttribute("fill", "#fb923c");
+                tRect.setAttribute("stroke", "#fef08a");
+                tTxt.textContent = "ON (1)";
+                tTxt.setAttribute("fill", "#fde047");
+              } else {
+                tRect.setAttribute("fill", "#1e293b");
+                tRect.setAttribute("stroke", "#64748b");
+                tTxt.textContent = "NO HOLE(0)";
+                tTxt.setAttribute("fill", "#94a3b8");
+              }
+            }
+          });
+        }, 450);
+      } else {
+        // Slide Punch Card OUT OF reader slot -> All Vacuum Tubes turn OFF!
+        cardGrp.style.transform = "translateX(0px)";
+        highlightStepCard(3);
+        if (lbl) {
+          lbl.textContent = "⏏ CARD REMOVED: CIRCUIT BROKEN ➔ ALL TUBES OFF (0000)!";
+          lbl.setAttribute("fill", "#f87171");
+        }
+        [1, 2, 3, 4].forEach(n => {
+          const tRect = document.getElementById('vTube' + n);
+          const tTxt = document.getElementById('vTubeTxt' + n);
+          if (tRect && tTxt) {
+            tRect.setAttribute("fill", "#334155");
+            tRect.setAttribute("stroke", "#64748b");
+            tTxt.textContent = "OFF (0)";
+            tTxt.setAttribute("fill", "#94a3b8");
+          }
+        });
+      }
+    }
+
+    function runStageSpecificSequence(code) {
+      clearMachineSeqTimers();
+
+      if (code === "1") {
+        // Stage 1 Abacus: Step 1 (Tens bead = 10) -> Step 2 (Top bead = +5) -> Step 3 (Bottom bead = +1 -> 16)
+        const b1 = document.getElementById('abacusBead1');
+        const b2 = document.getElementById('abacusBead2');
+        const b3 = document.getElementById('abacusBead3');
+        const sumTxt = document.getElementById('abacusLiveSum');
+        highlightStepCard(1);
+        if (b1) b1.style.transform = "translateY(-25px)";
+        if (sumTxt) sumTxt.textContent = "STEP 1: TENS ROD = 10";
+
+        machineSeqTimers.push(setTimeout(() => {
+          highlightStepCard(2);
+          if (b2) b2.style.transform = "translateY(16px)";
+          if (sumTxt) sumTxt.textContent = "STEP 2: 10 + 5 = 15";
+        }, 1600));
+
+        machineSeqTimers.push(setTimeout(() => {
+          highlightStepCard(3);
+          if (b3) b3.style.transform = "translateY(-25px)";
+          if (sumTxt) sumTxt.textContent = "STEP 3: 10 + 5 + 1 = 16 COINS!";
+        }, 3200));
+
+      } else if (code === "2" || code === "R2") {
+        // Stage 2 Babbage Gears: First YELLOW moves -> Then ORANGE moves -> Finally GREEN moves!
+        const gYellow = document.getElementById('babbageGearYellow');
+        const gOrange = document.getElementById('babbageGearOrange');
+        const gGreen = document.getElementById('babbageGearGreen');
+        const stTxt = document.getElementById('gearStageStatus');
+
+        highlightStepCard(1);
+        if (gYellow) gYellow.style.animation = "spinGearCW 2.2s linear infinite";
+        if (stTxt) stTxt.textContent = "1️⃣ FIRST: YELLOW INPUT WHEEL TURNS...";
+
+        machineSeqTimers.push(setTimeout(() => {
+          highlightStepCard(2);
+          if (gOrange) {
+            gOrange.style.opacity = "1";
+            gOrange.style.animation = "spinGearCCW 2.2s linear infinite";
+          }
+          if (stTxt) stTxt.textContent = "2️⃣ NEXT: YELLOW TEETH SPIN ORANGE WHEEL...";
+        }, 1800));
+
+        machineSeqTimers.push(setTimeout(() => {
+          highlightStepCard(3);
+          if (gGreen) {
+            gGreen.style.opacity = "1";
+            gGreen.style.animation = "spinGearCW 2.2s linear infinite";
+          }
+          if (stTxt) {
+            stTxt.textContent = "3️⃣ FINALLY: GREEN OUTPUT WHEEL SOLVES 16/16!";
+            stTxt.setAttribute("fill", "#4ade80");
+          }
+        }, 3600));
+
+      } else if (code === "3" || code === "R1") {
+        // Stage 3 ENIAC Punch Card: First Insert Card (Tubes ON) -> Then Remove Card (Tubes OFF) -> Then Re-Insert (ON)!
+        setPunchCardInserted(true);
+        machineSeqTimers.push(setTimeout(() => {
+          setPunchCardInserted(false);
+        }, 3200));
+        machineSeqTimers.push(setTimeout(() => {
+          setPunchCardInserted(true);
+        }, 5600));
+
+      } else {
+        // All other stages: Highlight Step 1 -> Step 2 -> Step 3 sequentially in sync with Mentor explanation!
+        highlightStepCard(1);
+        machineSeqTimers.push(setTimeout(() => highlightStepCard(2), 1800));
+        machineSeqTimers.push(setTimeout(() => highlightStepCard(3), 3600));
+      }
+    }
+
+    function runAiTurboScanner() {
+      if (bmInterval) clearInterval(bmInterval);
+      bmActive = false;
+      const cfg = BE_MACHINE_GAMES[currentModalStageCode] || BE_MACHINE_GAMES["DEFAULT"];
+      let visKey = currentModalStageCode;
+      if (visKey === "R1") visKey = "3";
+      if (visKey === "R2") visKey = "2";
+      const vis = MACHINE_VISUAL_SHOWCASES[visKey] || MACHINE_VISUAL_SHOWCASES["DEFAULT"];
+
+      // Hide the 16 manual boxes and display the exact animated Machine Diagram + Mentor Side-by-Side Working Explanation!
+      const grid = document.getElementById('bmItemsGrid');
+      if (grid) grid.style.display = 'none';
+
+      const showcase = document.getElementById('machineWorkingShowcase');
+      document.getElementById('machineDiagramCanvas').innerHTML = vis.svgHtml;
+      document.getElementById('machineTitleBadge').textContent = vis.title;
+      document.getElementById('machineStep1').innerHTML = vis.step1;
+      document.getElementById('machineStep2').innerHTML = vis.step2;
+      document.getElementById('machineStep3').innerHTML = vis.step3;
+      showcase.classList.add('active');
+
+      // Run step-by-step sequential animation (1 -> 2 -> 3)
+      runStageSpecificSequence(visKey);
+
+      bmSortedCount = 16;
+      document.getElementById('bmTimer').textContent = "0.4s (MACHINE ACTIVE!)";
+      document.getElementById('bmScore').textContent = "16 / 16 (100%!)";
+      document.getElementById('bmStatusMsg').style.color = "#4ade80";
+      document.getElementById('bmStatusMsg').textContent = "🔊 Watch Step 1 ➔ Step 2 ➔ Step 3 as your Mentor explains! (+15 💎 Bonus!)";
+
+      state.gems += 15;
+      localStorage.setItem('faai_gems', state.gems);
+      syncUI();
+      speakEnglish(vis.voiceExplanation, state.mentor);
+    }
+
+    function closeStageModal() {
+      document.getElementById('stageModal').classList.remove('open');
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    }
+
+    function speakModalQuestion() {
+      if (currentModalStep === "teach") {
+        const t = document.getElementById('teachStoryText').textContent.replace(/"/g, '');
+        speakEnglish(t, state.mentor);
+      } else {
+        const q = document.getElementById('modalQuestionText').textContent.replace(/"/g, '');
+        speakEnglish(q, state.mentor);
+      }
+    }
+
+    function recordStudentVoiceNote() {
+      const btn = document.getElementById('vivaMicBtn');
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        btn.textContent = "🎙️ Voice Note Captured!";
+        return;
+      }
+      const rec = new SpeechRec();
+      rec.lang = 'en-US';
+      btn.textContent = "🔴 LISTENING... SPEAK YOUR ANSWER NOW!";
+      rec.onresult = (e) => {
+        document.getElementById('modalAnswerInput').value = e.results[0][0].transcript;
+        btn.textContent = "🎙️ VOICE NOTE RECORDED! TAP TO RE-RECORD";
+      };
+      rec.onerror = () => {
+        btn.textContent = "🎙️ TAP TO ANSWER BY VOICE NOTE (MICROPHONE)";
+      };
+      rec.start();
+    }
+
+    function submitModalViva() {
+      const m = MENTORS[state.mentor] || MENTORS.ben10;
+      const rawInput = document.getElementById('modalAnswerInput').value || '';
+      const studentAns = rawInput.trim();
+
+      const fb = document.getElementById('modalFeedback');
+      const showAnsBtn = document.getElementById('showRealVivaAnsBtn');
+      const nxtBtn = document.getElementById('nextStageMapBtn');
+
+      // Check if student provided any answer
+      if (!studentAns) {
+        fb.innerHTML = `<span style="color:#f87171;font-weight:800;">⚠️ Please speak using the microphone button or type your answer before submitting!</span>`;
+        return;
+      }
+
+      // Meaning-Based (Semantic Concept) Evaluation using VIVA_MEANING_RULES
+      const rule = VIVA_MEANING_RULES[currentModalStageCode];
+      let isMeaningCorrect = false;
+      let matchedConcepts = [];
+
+      const lowerAns = studentAns.toLowerCase().replace(/[^a-z0-9\s]/g, ' ');
+
+      if (rule && rule.conceptKeywords && rule.conceptKeywords.length > 0) {
+        // Find matched concepts / semantic synonyms
+        matchedConcepts = rule.conceptKeywords.filter(kw => {
+          const reg = new RegExp('\\b' + kw, 'i');
+          return reg.test(studentAns) || lowerAns.includes(kw);
+        });
+        // If student mentions at least 1 key concept or gives an answer with valid meaning
+        if (matchedConcepts.length >= 1 && studentAns.length >= 6) {
+          isMeaningCorrect = true;
+        }
+      } else {
+        // Fallback for custom or unexpected stages
+        isMeaningCorrect = studentAns.length >= 8;
+      }
+
+      // Always unlock the "See Real Answer" option once the student has submitted their own thoughts!
+      if (showAnsBtn) showAnsBtn.style.display = 'inline-block';
+
+      if (isMeaningCorrect) {
+        // SUCCESS: Meaning is correct!
+        const praise = m.praise(state.name);
+        speakEnglish(praise, state.mentor);
+        state.gems += 30;
+        state.battery = Math.min(100, state.battery + 10);
+        localStorage.setItem('faai_gems', state.gems);
+        localStorage.setItem('faai_battery', state.battery);
+        syncUI();
+
+        fb.innerHTML = `
+          <div style="background:rgba(34,197,94,0.2);border:2px solid #22c55e;border-radius:12px;padding:9px 13px;color:#86efac;font-size:13.5px;line-height:1.45;">
+            🎉 <b>SUPERB UNDERSTANDING! (Concept Meaning Verified!)</b><br>
+            🌟 <b>${m.name}:</b> "${praise}" (+30 💎 &amp; ⚡ Streak Battery: <b>${state.battery}%</b>)<br>
+            <span style="font-size:11.5px;color:#cbd5e1;">🎯 Key concepts recognized: <i>${matchedConcepts.slice(0, 5).join(', ') || 'Excellent answer!'}</i></span>
+          </div>`;
+
+        markCurrentPedestalThreeStars();
+        if (nxtBtn) nxtBtn.style.display = 'block';
+
+        try {
+          fetch('api/update_mentor.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              user_id: state.user_id,
+              spark_gems: state.gems
+            })
+          });
+        } catch (e) {}
+      } else {
+        // MEANING NOT YET RECOGNIZED: Encourage with Mentor Hint & allow retry or viewing real answer
+        const hint = rule ? rule.hintIfMissed : "Try explaining why or describing the machine in your own words!";
+        const encourageMsg = `${state.name}, good effort! ${hint}`;
+        speakEnglish(encourageMsg, state.mentor);
+
+        fb.innerHTML = `
+          <div style="background:rgba(245,158,11,0.2);border:2px solid #f59e0b;border-radius:12px;padding:9px 13px;color:#fde047;font-size:13px;line-height:1.45;">
+            🤔 <b>Good attempt, ${state.name}! Let's make the meaning even clearer:</b><br>
+            💡 <b>Mentor Hint:</b> ${hint}<br>
+            <div style="margin-top:6px;font-size:12px;color:#93c5fd;">
+              👉 Edit your answer above &amp; click <b>Submit</b> again, OR click <b>"👁️ See Real Answer"</b> below to learn!
+            </div>
+          </div>`;
+      }
+    }
+
+    function markCurrentPedestalThreeStars() {
+      if (!activePedestalEl) return;
+      activePedestalEl.classList.remove('stone');
+      let starsEl = activePedestalEl.querySelector('.iso-stars');
+      if (!starsEl) {
+        starsEl = document.createElement('div');
+        starsEl.className = 'iso-stars';
+        activePedestalEl.insertBefore(starsEl, activePedestalEl.firstChild);
+      }
+      starsEl.textContent = (currentModalStageCode.startsWith('V')) ? '👑⭐⭐⭐' : '⭐⭐⭐';
+    }
+
+    function advanceToNextStageOnMap() {
+      closeStageModal();
+      const allNodes = Array.from(document.querySelectorAll('#frame-map .iso-node'));
+      const curIdx = allNodes.indexOf(activePedestalEl);
+      if (curIdx >= 0 && curIdx + 1 < allNodes.length) {
+        const nextEl = allNodes[curIdx + 1];
+        const hero = document.getElementById('heroOnMap');
+        hero.style.left = (parseInt(nextEl.style.left, 10) - 10) + 'px';
+        hero.style.top = (parseInt(nextEl.style.top, 10) - 92) + 'px';
+        nextEl.classList.remove('stone');
+      }
+    }
+
+    function openDailySparkChest() {
+      const m = MENTORS[state.mentor] || MENTORS.ben10;
+      openStageModal(
+        null,
+        'CHEST',
+        '🎁 DAILY SPARK MYSTERY CHEST (+50 💎)',
+        'Daily 2-Minute Spark Question: How does YouTube or Netflix know which cartoon you want to watch next?',
+        'Because its AI Recommendation Algorithm learns from the cartoons I watched and liked before!',
+        'chest'
+      );
+    }
+
+    function launchDailyMockTest() {
+      openStageModal(
+        null,
+        'MOCK',
+        '🏛️ END-OF-DAY DAILY MAINTENANCE MOCK TEST',
+        `Daily Mock Test (40% Strong Skills: ${state.strong} + 60% Weak Skills: ${state.weak}): Explain how a Silicon Microchip runs Software on computer Hardware!`,
+        'A silicon microchip has millions of tiny electronic switches that process software code to control the computer hardware!',
+        'mock'
+      );
+    }
+
+    function showInventionCards() {
+      openStageModal(
+        null,
+        'CARDS',
+        '🃏 COLLECTIBLE INVENTION CARDS (12/30 UNLOCKED)',
+        'Unlocked Cards: [1] Ancient Abacus • [2] Babbage Gear Engine • [3] Giant ENIAC • [4] Silicon Microchip • [5] AI Neural Network! Which invention card is your favorite and why?',
+        'My favorite card is the AI Neural Network because it learns from examples just like a human brain!',
+        'cards'
+      );
+    }
+
+    function switchSyllabusTopic(val) {
+      const m = MENTORS[state.mentor] || MENTORS.ben10;
+      const names = {
+        "1": "Topic 1: The Story of Computing (Abacus → Microchips → AI Brains)",
+        "2": "Topic 2: Communication & Connected World (Pigeons → Telegraph → Internet → AI Chatbots)",
+        "3": "Topic 3: Seeing, Moving & Smart Helpers (Wheels → Digital Pixels → Smart Village AI)",
+        "4": "Topic 4: Adapting Safely to the AI Future (Locks → Strong Passwords → Spotting AI Deepfakes)"
+      };
+      const line = `${m.askPrefix(state.name)}We switched the Study Roadmap to ${names[val]}! Click Node 1 to begin!`;
+      document.getElementById('barMentorLine').textContent = `"${line}"`;
+      speakEnglish(line, state.mentor);
+    }
+
+    async function toggleDbModal() {
+      const modal = document.getElementById('dbModal');
+      modal.classList.toggle('open');
+      if (modal.classList.contains('open')) await loadDbRows();
+    }
+
+    async function loadDbRows() {
+      const tbody = document.getElementById('dbRowsBody');
+      const defaults = [
+        { id: 1, name: 'Rahul Sharma', user_id: 'rahul10', mentor: 'ben10', current_era: 2, current_stage: '5', spark_gems: 545, battery_streak: 90, strong_topics: 'Abacus, Babbage Gears, ENIAC', weak_topics: 'Silicon Microchips, Hardware vs Software', registration_date: '2026-11-24 13:00:00' },
+        { id: 2, name: 'Aarav Kumar', user_id: 'aarav_pika', mentor: 'ash', current_era: 1, current_stage: 'V1', spark_gems: 620, battery_streak: 100, strong_topics: 'Abacus, Telegraph', weak_topics: 'Punch Cards', registration_date: '2026-11-24 13:15:00' },
+        { id: 3, name: 'Priya Verma', user_id: 'priya_bheem', mentor: 'bheem', current_era: 2, current_stage: '5', spark_gems: 490, battery_streak: 85, strong_topics: 'Simple Machines, Steam Engine', weak_topics: 'Digital Pixels', registration_date: '2026-11-24 13:30:00' },
+        { id: 4, name: 'Kiran Patel', user_id: 'kiran_jackie', mentor: 'jackie', current_era: 3, current_stage: '9', spark_gems: 810, battery_streak: 95, strong_topics: 'Microchips, Internet', weak_topics: 'Neural Networks', registration_date: '2026-11-24 13:45:00' }
+      ];
+      let rows = [];
+      try {
+        const res = await fetch('api/update_mentor.php');
+        const data = await res.json();
+        if (data.rows) rows = data.rows;
+      } catch (e) {
+        const localRows = JSON.parse(localStorage.getItem('faai_user_registration_rows') || '[]');
+        rows = [...localRows, ...defaults];
+      }
+      tbody.innerHTML = rows.map(r => `
+        <tr>
+          <td><b>#${r.id}</b></td>
+          <td style="color:#4ade80;font-weight:700;">${r.name}</td>
+          <td><code>${r.user_id}</code></td>
+          <td style="color:#fde047;font-weight:800;text-transform:uppercase;">${r.mentor}</td>
+          <td>Era ${r.current_era}</td>
+          <td>${r.current_stage}</td>
+          <td>💎 ${r.spark_gems}</td>
+          <td>⚡ ${r.battery_streak}%</td>
+          <td style="color:#86efac;">${r.strong_topics}</td>
+          <td style="color:#fca5a5;">${r.weak_topics}</td>
+          <td>${r.registration_date}</td>
+        </tr>
+      `).join('');
+    }
+
+    syncUI();
+  </script>
+</body>
+</html>
