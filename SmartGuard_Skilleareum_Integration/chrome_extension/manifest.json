@@ -1,0 +1,29 @@
+{
+  "manifest_version": 3,
+  "name": "SmartGuard AI Focus Shield for Skilleareum",
+  "version": "1.0.0",
+  "description": "Zero-modification AI student distraction monitoring for Skilleareum. Auto-activates when a logged-in student starts any learning course, game, or assessment.",
+  "permissions": ["tabs"],
+  "host_permissions": [
+    "http://127.0.0.1:5050/*",
+    "http://localhost:5050/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://skilleareum.ai/*",
+        "https://*.skilleareum.ai/*",
+        "http://localhost:3000/*",
+        "http://localhost:5173/*",
+        "http://127.0.0.1:3000/*",
+        "http://127.0.0.1:5173/*"
+      ],
+      "css": ["overlay.css"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

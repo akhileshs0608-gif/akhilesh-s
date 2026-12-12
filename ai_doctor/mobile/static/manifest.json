@@ -1,0 +1,24 @@
+﻿{
+  "name": "MediSense AI Doctor",
+  "short_name": "AI Doctor",
+  "description": "Smart Multilingual Lab Report Scanner & Indian Nutrition Advisor",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b1329",
+  "theme_color": "#0f4c81",
+  "icons": [
+    {
+      "src": "/static/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/static/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

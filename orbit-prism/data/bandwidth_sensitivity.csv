@@ -1,0 +1,10 @@
+Scenario,Policy,Passes Needed,Alert Recall,Full Recall,Miss Rate,Data to 95%
+128 kbps (Degraded / Rain Fade),Capture Order,8,N/A,100.0%,0.0%,67.5 MB
+128 kbps (Degraded / Rain Fade),Discard Cloudy,5,N/A,51.7%,48.3%,Never Reached
+128 kbps (Degraded / Rain Fade),Orbit Prism,8,100.0%,100.0%,0.0%,38.5 MB
+256 kbps (Nominal S-Band),Capture Order,4,N/A,100.0%,0.0%,67.5 MB
+256 kbps (Nominal S-Band),Discard Cloudy,3,N/A,51.7%,48.3%,Never Reached
+256 kbps (Nominal S-Band),Orbit Prism,4,100.0%,100.0%,0.0%,34.4 MB
+512 kbps (Enhanced Link),Capture Order,2,N/A,100.0%,0.0%,67.5 MB
+512 kbps (Enhanced Link),Discard Cloudy,2,N/A,51.7%,48.3%,Never Reached
+512 kbps (Enhanced Link),Orbit Prism,2,100.0%,100.0%,0.0%,26.5 MB

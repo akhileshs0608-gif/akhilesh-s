@@ -1,0 +1,9 @@
+{
+  "name": "hairmatch-ai",
+  "version": "1.0.0",
+  "description": "Fast AI Face Shape Scanner & Identity-Preserving Haircut Editor",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  }
+}

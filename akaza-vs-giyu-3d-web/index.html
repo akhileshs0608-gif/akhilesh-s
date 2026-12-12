@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AKAZA vs GIYU &amp; TANJIRO — Interactive 3D Video Stage UI/UX</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Noto+Serif+JP:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./src/styles.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "./vendor/three/three.module.min.js",
+          "three/addons/": "./vendor/three/addons/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <!-- Hidden Native HTML5 1080p Fight Video feeding Three.js 3D VideoTexture (ZERO YouTube Embed!) -->
+    <video
+      id="fight-video"
+      src="./assets/akaza_vs_giyu.mp4"
+      crossorigin="anonymous"
+      playsinline
+      loop
+      muted
+      preload="auto"
+      style="display: none"
+    ></video>
+
+    <!-- Full-Viewport Interactive 3D Curved Real-Video Stage Canvas -->
+    <canvas id="fight-canvas" aria-label="Interactive 3D Akaza vs Giyu Real Video Stage"></canvas>
+
+    <!-- Subtle Cinema Vignette -->
+    <div class="cinema-vignette" aria-hidden="true"></div>
+
+    <!-- Native Website UI/UX Built Around the Live 3D Real Fight Video -->
+    <div id="hud-layer" class="hud-layer">
+      <!-- Top Website Navigation & Real Video Audio Controls -->
+      <header class="cinema-top-bar">
+        <div class="cinema-title-group">
+          <div class="crest-orb">羅</div>
+          <div class="title-stack">
+            <h1 class="cinema-title">AKAZA vs GIYU &amp; TANJIRO · 3D INFINITY CASTLE</h1>
+            <span class="cinema-sub">
+              破壊殺・羅針 — Real Anime Fight Projected in 3D · Drag to Orbit · Scroll to Zoom Closely
+            </span>
+          </div>
+        </div>
+
+        <!-- Website Section Tabs -->
+        <nav class="site-mode-tabs" aria-label="Experience Mode">
+          <button class="mode-tab active" data-tab="characters">Characters Close-Up</button>
+          <button class="mode-tab" data-tab="depth">3D Depth Lab</button>
+          <button class="mode-tab" data-tab="hidepanel">Cinema Only</button>
+        </nav>
+
+        <div class="top-controls">
+          <button class="hud-pill pulse-audio" id="btn-sound" title="Unmute / Mute Real Anime Fight Audio">
+            <span class="sound-dot" id="sound-dot"></span>
+            <span id="sound-label">🔊 Unmute Fight Audio</span>
+          </button>
+          <label class="hud-pill" title="Load any local MP4 fight video into the 3D stage">
+            <span>+ Local MP4</span>
+            <input type="file" id="input-local-video" accept="video/mp4,video/webm" hidden />
+          </label>
+          <button class="hud-pill" id="btn-clean" title="Hide UI (H)">
+            <span>Clean 3D</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Floating Left Interactive Panel (Close-Up Character Inspector & 3D Depth Lab) -->
+      <aside class="inspector-panel" id="inspector-panel">
+        <!-- Tab 1: Close-Up Character Inspector on the Real Video -->
+        <div class="tab-pane active" data-pane="characters">
+          <div class="inspector-kicker">
+            <span class="live-3d-badge">REAL VIDEO IN 3D</span>
+            <span class="jp-kicker" id="intel-jp">無限城・全体視点</span>
+          </div>
+          <h2 class="intel-name" id="intel-name">Full 3D Cinema Arena</h2>
+          <div class="intel-role" id="intel-role">Wide Curved 3D Infinity Castle Video Stage</div>
+          <p class="intel-desc" id="intel-desc">
+            Experience the real Akaza vs Giyu &amp; Tanjiro anime fight projected across a curved 3D luminance-depth Infinity Castle stage. Click any character below to zoom in closely in 3D!
+          </p>
+
+          <!-- Real Official Character Portrait Close-Up Cards -->
+          <div class="focus-label">JUMP &amp; ZOOM CLOSELY ONTO ANY CHARACTER IN 3D</div>
+          <div class="char-zoom-grid" role="group" aria-label="Character Close-Up Presets">
+            <button class="char-zoom-card" data-preset="akaza" style="--f-col: #5ce0ff">
+              <img src="./assets/akaza.webp" alt="Akaza" />
+              <div class="cz-meta">
+                <span class="cz-name">Akaza</span>
+                <span class="cz-sub">0:19 · Close-Up</span>
+              </div>
+            </button>
+            <button class="char-zoom-card" data-preset="giyu" style="--f-col: #3da8ff">
+              <img src="./assets/giyu.webp" alt="Giyu Tomioka" />
+              <div class="cz-meta">
+                <span class="cz-name">Giyu</span>
+                <span class="cz-sub">0:08 · Close-Up</span>
+              </div>
+            </button>
+            <button class="char-zoom-card" data-preset="tanjiro" style="--f-col: #ff7a33">
+              <img src="./assets/tanjiro.webp" alt="Tanjiro Kamado" />
+              <div class="cz-meta">
+                <span class="cz-name">Tanjiro</span>
+                <span class="cz-sub">0:31 · Close-Up</span>
+              </div>
+            </button>
+          </div>
+
+          <button class="wide-view-btn active" data-preset="full">
+            <span>無限城 · Full 3D Curved Infinity Stage</span>
+          </button>
+
+          <div class="controls-legend">
+            <span><strong>Left-Drag</strong> Orbit 360°</span>
+            <span><strong>Scroll</strong> Zoom Into Video</span>
+            <span><strong>Right-Drag / WASD</strong> Pan &amp; Fly</span>
+            <span><strong>Space</strong> Freeze-Frame</span>
+          </div>
+        </div>
+
+        <!-- Tab 2: 3D Relief Depth & Curvature Controls -->
+        <div class="tab-pane" data-pane="depth">
+          <div class="inspector-kicker">
+            <span class="live-3d-badge">WEBGL 3D SHADER</span>
+            <span class="jp-kicker">立体深度制御</span>
+          </div>
+          <h2 class="intel-name">3D Video Depth &amp; Curve</h2>
+          <p class="intel-desc">
+            Adjust how strongly the real anime video extrudes in 3D space as you orbit around Akaza, Giyu, and Tanjiro.
+          </p>
+
+          <div class="lab-sliders">
+            <div class="lab-row">
+              <div class="lab-label">
+                <span>3D Luminance Relief Pop</span>
+                <span id="val-depth">0.65</span>
+              </div>
+              <input type="range" id="slider-depth" min="0" max="2.0" step="0.05" value="0.65" />
+            </div>
+
+            <div class="lab-row">
+              <div class="lab-label">
+                <span>3D Wrap-Around Curvature</span>
+                <span id="val-curve">0.26</span>
+              </div>
+              <input type="range" id="slider-curve" min="0" max="0.7" step="0.02" value="0.26" />
+            </div>
+          </div>
+
+          <button class="wide-view-btn" id="btn-reset-depth">
+            <span>Reset Optimal 3D Cinema Depth</span>
+          </button>
+        </div>
+      </aside>
+
+      <!-- Center Freeze-Frame Badge (Visible ONLY when paused!) -->
+      <button id="center-play-btn" class="center-play-btn" aria-label="Resume Video">
+        <span class="center-icon" id="center-icon">▶</span>
+        <span class="center-hint">FREEZE-FRAME · ORBIT &amp; ZOOM FREELY IN 3D</span>
+      </button>
+
+      <!-- Bottom Native Cinema Timeline Scrubber (ZERO YouTube UI!) -->
+      <footer class="cinema-bottom-bar">
+        <div class="scrubber-wrap">
+          <input
+            type="range"
+            id="timeline-slider"
+            class="timeline-slider"
+            min="0"
+            max="106"
+            step="0.05"
+            value="0"
+            aria-label="Fight Video Timeline"
+          />
+        </div>
+
+        <div class="player-actions-row">
+          <div class="player-left">
+            <button class="play-pause-btn" id="btn-play-pause" title="Play / Freeze-Frame (Space)">
+              <span id="play-pause-icon">❚❚</span>
+            </button>
+            <span class="time-readout" id="time-readout">0:00 / 1:46</span>
+            <span class="phase-pill" id="video-status-pill">1080P NATIVE 3D VIDEO STAGE</span>
+          </div>
+
+          <div class="player-right">
+            <div class="speed-group" role="group" aria-label="Slow Motion Speed">
+              <button class="speed-btn" data-speed="0.25" title="0.25× Bullet-Time">0.25×</button>
+              <button class="speed-btn" data-speed="0.5" title="0.5× Slow Motion">0.5×</button>
+              <button class="speed-btn active" data-speed="1" title="1.0× Normal Speed">1.0×</button>
+            </div>
+            <button class="hud-pill compact" id="btn-reset-cam">
+              <span>Reset 3D View</span>
+            </button>
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <!-- Floating Exit Clean View Pill -->
+    <button id="btn-show-hud" class="show-hud-pill">羅針 · Show Controls</button>
+
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

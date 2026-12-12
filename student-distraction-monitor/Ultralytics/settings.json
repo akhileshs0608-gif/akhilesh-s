@@ -1,0 +1,21 @@
+{
+  "settings_version": "0.0.6",
+  "datasets_dir": "C:\\Users\\deepa\\AppData\\Local\\Programs\\antigravity\\datasets",
+  "weights_dir": "weights",
+  "runs_dir": "runs",
+  "uuid": "ac3f486d83f3439967aec87901ae838612c41ceb2f458acf0152f411f9efe891",
+  "sync": true,
+  "api_key": "",
+  "openai_api_key": "",
+  "clearml": true,
+  "comet": true,
+  "dvc": true,
+  "hub": true,
+  "mlflow": true,
+  "neptune": true,
+  "raytune": true,
+  "tensorboard": false,
+  "wandb": false,
+  "vscode_msg": true,
+  "openvino_msg": true
+}

@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HairMatch AI — Face Scan & Identity-Lock Haircut Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2a7 7 0 0 0-7 7c0 3.2 1.8 5.4 3 7h8c1.2-1.6 3-3.8 3-7a7 7 0 0 0-7-7Z"/>
+            <path d="M9 16v2a3 3 0 0 0 6 0v-2"/>
+            <path d="M8 9h.01M16 9h.01"/>
+          </svg>
+        </div>
+        <div>
+          <span class="brand-title">HairMatch <span class="accent-text">AI</span></span>
+          <span class="brand-sub">Face Shape Scanner &amp; Face-Lock Hair Editor</span>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="status-pill" id="engineStatus">
+          <span class="dot pulse"></span>
+          <span id="engineStatusText">Loading AI Vision...</span>
+        </div>
+        <button class="btn btn-ghost" id="btnOpenSettings" type="button">
+          <span class="key-dot" id="apiKeyDot"></span>
+          AI Studio Key
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Two-Column Studio -->
+    <main class="studio-grid">
+      <!-- LEFT: Scanner & Identity-Lock Editor Canvas -->
+      <section class="panel stage-panel">
+        <div class="stage-header">
+          <div class="tab-group" id="inputModeTabs">
+            <button class="tab-btn active" data-mode="camera" type="button">Live Camera Scan</button>
+            <button class="tab-btn" data-mode="upload" type="button">Upload Photo</button>
+          </div>
+          <div class="stage-tools" id="postScanTools" hidden>
+            <button class="btn btn-xs btn-ghost" id="btnToggleMesh" type="button">Face Mesh: OFF</button>
+            <button class="btn btn-xs btn-ghost" id="btnRescan" type="button">New Scan</button>
+            <button class="btn btn-xs btn-primary" id="btnDownload" type="button">Download PNG</button>
+          </div>
+        </div>
+
+        <!-- Stage Viewport -->
+        <div class="viewport" id="viewport">
+          <!-- Mode A: Live Camera -->
+          <div class="capture-view" id="cameraView">
+            <video id="webcamVideo" playsinline autoplay muted></video>
+            <canvas id="liveMeshCanvas"></canvas>
+            <div class="scan-laser" id="scanLaser" hidden></div>
+            <div class="live-badge" id="liveShapeBadge" hidden>
+              <span class="dot"></span>
+              <span id="liveShapeText">Detecting face...</span>
+            </div>
+            <div class="camera-placeholder" id="cameraPlaceholder">
+              <div class="placeholder-icon">📷</div>
+              <h3>Scan Your Face in 1 Second</h3>
+              <p>Real-time 478-point facial geometry measures your forehead, cheekbones &amp; jawline to recommend the most flattering haircuts.</p>
+              <div class="placeholder-actions">
+                <button class="btn btn-primary btn-lg" id="btnStartCamera" type="button">Start Live Camera</button>
+                <button class="btn btn-secondary btn-lg" id="btnQuickUpload" type="button">Upload a Selfie</button>
+              </div>
+              <p class="privacy-note">100% private face scanning runs locally in your browser.</p>
+            </div>
+            <div class="camera-controls" id="cameraControls" hidden>
+              <button class="btn btn-primary btn-lg capture-btn" id="btnCapture" type="button">
+                ⚡ Capture &amp; Analyze Face
+              </button>
+              <button class="btn btn-ghost" id="btnStopCamera" type="button">Stop</button>
+            </div>
+          </div>
+
+          <!-- Mode B: Upload Dropzone -->
+          <div class="upload-view" id="uploadView" hidden>
+            <label class="dropzone" id="dropzone" for="fileInput">
+              <input type="file" id="fileInput" accept="image/*" hidden />
+              <div class="placeholder-icon">🖼️</div>
+              <h3>Drop a Front-Facing Photo Here</h3>
+              <p>Clear lighting, face looking forward works best for exact face shape &amp; haircut alignment.</p>
+              <span class="btn btn-primary">Choose Photo</span>
+            </label>
+          </div>
+
+          <!-- Mode C: Before / After Identity-Lock Editor -->
+          <div class="editor-view" id="editorView" hidden>
+            <div class="compare-stage" id="compareStage">
+              <canvas id="originalCanvas" class="stage-canvas"></canvas>
+              <div class="after-clip" id="afterClip">
+                <canvas id="editedCanvas" class="stage-canvas"></canvas>
+              </div>
+              <canvas id="meshOverlayCanvas" class="stage-canvas overlay-canvas" hidden></canvas>
+
+              <!-- Split Slider Handle -->
+              <div class="split-divider" id="splitDivider">
+                <div class="split-handle" aria-label="Drag to compare before and after">⇆</div>
+              </div>
+
+              <span class="corner-label left">Original Face</span>
+              <span class="corner-label right" id="afterLabel">Face-Locked Haircut</span>
+              <span class="engine-badge" id="renderModeBadge">Instant Preview • Face-Lock 100%</span>
+            </div>
+
+            <!-- AI Processing Overlay -->
+            <div class="ai-loader" id="aiLoader" hidden>
+              <div class="spinner"></div>
+              <h4 id="aiLoaderTitle">Generating Photorealistic Haircut...</h4>
+              <p>Locking your exact face, eyes, nose, lips &amp; skin while styling hair</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Editor Controls Bar (Visible after scan) -->
+        <div class="editor-controls" id="editorControls" hidden>
+          <!-- Primary AI Edit Bar -->
+          <div class="ai-action-row">
+            <div class="selected-style-pill">
+              <span class="label">Selected Cut</span>
+              <strong id="activeHaircutName">Select a haircut →</strong>
+            </div>
+            <button class="btn btn-ai" id="btnGenerateAI" type="button" disabled>
+              ✨ Photorealistic AI Edit (Keep Face 100%)
+            </button>
+          </div>
+
+          <!-- Custom Haircut Prompt -->
+          <div class="custom-prompt-row">
+            <input
+              type="text"
+              id="customPromptInput"
+              placeholder="Or type any custom haircut (e.g. 'low skin fade with textured messy fringe')..."
+            />
+            <button class="btn btn-secondary" id="btnCustomAI" type="button">AI Apply</button>
+          </div>
+
+          <!-- Hair Color Swatches -->
+          <div class="control-block">
+            <div class="control-label-row">
+              <span>Hair Color</span>
+              <span class="muted" id="activeColorName">Natural Match</span>
+            </div>
+            <div class="swatch-row" id="colorSwatches"></div>
+          </div>
+
+          <!-- Fine-Tune Sliders -->
+          <div class="sliders-grid">
+            <label class="slider-item">
+              <div class="control-label-row">
+                <span>🔒 Face-Lock Protection</span>
+                <strong id="valFaceLock">100%</strong>
+              </div>
+              <input type="range" id="sliderFaceLock" min="0" max="100" value="100" />
+            </label>
+            <label class="slider-item" id="scaleSliderWrap">
+              <div class="control-label-row">
+                <span>Hair Volume / Scale</span>
+                <strong id="valScale">100%</strong>
+              </div>
+              <input type="range" id="sliderScale" min="80" max="130" value="100" />
+            </label>
+            <label class="slider-item" id="offsetSliderWrap">
+              <div class="control-label-row">
+                <span>Hairline Position</span>
+                <strong id="valOffset">0</strong>
+              </div>
+              <input type="range" id="sliderOffset" min="-35" max="35" value="0" />
+            </label>
+          </div>
+
+          <div class="toast-inline" id="editorNotice" hidden></div>
+        </div>
+      </section>
+
+      <!-- RIGHT: Face Analysis + Ranked Haircut Recommendations -->
+      <aside class="panel sidebar-panel">
+        <!-- Empty state before scan -->
+        <div class="analysis-empty" id="analysisEmpty">
+          <div class="step-list">
+            <h3>How HairMatch AI Works</h3>
+            <div class="step-item">
+              <span class="step-num">1</span>
+              <div>
+                <strong>Scan Your Face</strong>
+                <p>Use your live webcam or upload a clear front-facing photo.</p>
+              </div>
+            </div>
+            <div class="step-item">
+              <span class="step-num">2</span>
+              <div>
+                <strong>Biometric Face Shape Detection</strong>
+                <p>Measures forehead, cheekbones, jawline &amp; face length ratios instantly.</p>
+              </div>
+            </div>
+            <div class="step-item">
+              <span class="step-num">3</span>
+              <div>
+                <strong>Zero-Alteration Haircut Try-On</strong>
+                <p>Pick any recommended cut and edit your hair with <strong>Face-Lock</strong> so your real face never changes.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Analysis Result Card -->
+        <div class="analysis-card" id="analysisCard" hidden>
+          <div class="shape-header">
+            <div>
+              <span class="micro-label">Detected Face Shape</span>
+              <h2 id="shapeTitle">Oval Face</h2>
+            </div>
+            <div class="confidence-badge" id="shapeConfidence">94% Match</div>
+          </div>
+
+          <p class="shape-summary" id="shapeSummary"></p>
+          <div class="stylist-tip">
+            <strong>Stylist Tip:</strong> <span id="shapeTip"></span>
+          </div>
+
+          <!-- Biometric Proportion Bars -->
+          <div class="metrics-grid">
+            <div class="metric-row">
+              <span>Forehead</span>
+              <div class="bar"><div class="bar-fill purple" id="barForehead"></div></div>
+              <strong id="txtForehead">90%</strong>
+            </div>
+            <div class="metric-row">
+              <span>Cheekbones</span>
+              <div class="bar"><div class="bar-fill cyan" id="barCheek"></div></div>
+              <strong id="txtCheek">100%</strong>
+            </div>
+            <div class="metric-row">
+              <span>Jawline</span>
+              <div class="bar"><div class="bar-fill green" id="barJaw"></div></div>
+              <strong id="txtJaw">82%</strong>
+            </div>
+            <div class="metric-row">
+              <span>Length / Width</span>
+              <div class="bar"><div class="bar-fill amber" id="barLength"></div></div>
+              <strong id="txtLength">1.42×</strong>
+            </div>
+          </div>
+
+          <div class="override-row">
+            <label for="shapeOverride">Compare another face shape:</label>
+            <select id="shapeOverride">
+              <option value="Oval">Oval</option>
+              <option value="Round">Round</option>
+              <option value="Square">Square</option>
+              <option value="Heart">Heart</option>
+              <option value="Diamond">Diamond</option>
+              <option value="Oblong">Oblong / Long</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Recommendations Section -->
+        <div class="recs-section" id="recsSection" hidden>
+          <div class="recs-header">
+            <h3>Best Haircuts For You</h3>
+            <div class="filter-pills" id="categoryFilters">
+              <button class="pill active" data-cat="all" type="button">All</button>
+              <button class="pill" data-cat="men" type="button">Men</button>
+              <button class="pill" data-cat="women" type="button">Women</button>
+            </div>
+          </div>
+          <div class="recs-list" id="recsList"></div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Gemini API Key Settings Modal -->
+  <div class="modal-backdrop" id="settingsModal" hidden>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Photorealistic AI Edit Settings</h3>
+        <button class="btn-close" id="btnCloseSettings" type="button" aria-label="Close">✕</button>
+      </div>
+      <p class="modal-desc">
+        <strong>Instant Studio Preview</strong> works immediately with zero API key. For ultra-realistic salon-grade AI haircut edits (powered by <code>gemini-2.5-flash-image</code> with automatic <strong>Face-Lock</strong> protection), paste your free Gemini API key below.
+      </p>
+      <label class="field-label" for="geminiKeyInput">Gemini API Key (stored only in your browser)</label>
+      <input
+        type="password"
+        id="geminiKeyInput"
+        class="text-input"
+        placeholder="AIzaSy..."
+        autocomplete="off"
+      />
+      <p class="helper-note" id="serverKeyNote"></p>
+      <div class="modal-actions">
+        <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="btn btn-ghost">Get Free Gemini Key ↗</a>
+        <div class="modal-right-btns">
+          <button class="btn btn-ghost" id="btnClearKey" type="button">Clear</button>
+          <button class="btn btn-primary" id="btnSaveKey" type="button">Save Key</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>

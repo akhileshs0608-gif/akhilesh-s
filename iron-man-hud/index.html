@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JARVIS // Iron Man Holographic HUD</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Google Fonts: Orbitron & Rajdhani for sci-fi HUD aesthetic -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+    <!-- Three.js 3D Engine -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- MediaPipe Hands & Camera Utilities -->
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+</head>
+<body>
+    <!-- Scanline & Vignette Overlays -->
+    <div class="hud-overlay-grid"></div>
+    <div class="hud-scanlines"></div>
+
+    <!-- Top Header / Stark Diagnostics -->
+    <header class="hud-header">
+        <div class="hud-brand">
+            <div class="arc-icon"></div>
+            <div>
+                <h1>STARK INDUSTRIES</h1>
+                <div class="hud-sub">MARK LXXXV // HOLO-INTERFACE OS v4.8</div>
+            </div>
+        </div>
+        <div class="hud-telemetry-top">
+            <div class="telemetry-pill">
+                <span class="label">ARC CORE</span>
+                <span class="val cyan" id="tele-core">3.24 GJ/s</span>
+            </div>
+            <div class="telemetry-pill">
+                <span class="label">NEURAL LINK</span>
+                <span class="val green" id="tele-fps">60 FPS</span>
+            </div>
+            <div class="telemetry-pill">
+                <span class="label">AUDIO SYS</span>
+                <button id="audio-toggle-btn" class="hud-btn active">SOUND ON</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main 3D Hologram Canvas Container -->
+    <div id="canvas-container"></div>
+
+    <!-- Center Reticle / Holographic Crosshair -->
+    <div class="hologram-crosshair">
+        <div class="cross-ring"></div>
+        <div class="cross-dot"></div>
+        <div class="cross-ticks"></div>
+    </div>
+
+    <!-- Left HUD Panel: Diagnostics & Angle Readouts -->
+    <aside class="hud-panel hud-panel-left">
+        <div class="panel-header">DIAGNOSTICS</div>
+        <div class="panel-row">
+            <span>ROTATION PITCH</span>
+            <span class="val" id="val-pitch">0.0°</span>
+        </div>
+        <div class="panel-row">
+            <span>ROTATION YAW</span>
+            <span class="val" id="val-yaw">0.0°</span>
+        </div>
+        <div class="panel-row">
+            <span>CORE DEPTH (Z)</span>
+            <span class="val" id="val-depth">1.00x</span>
+        </div>
+        <div class="panel-row">
+            <span>EXPLODE RATIO</span>
+            <span class="val" id="val-explode">0%</span>
+        </div>
+        <div class="gauge-bar-outer">
+            <div class="gauge-bar-inner" id="repulsor-charge-bar"></div>
+        </div>
+        <div class="panel-sub" id="repulsor-status">REPULSOR IDLE</div>
+    </aside>
+
+    <!-- Right HUD Panel: Gesture Status & Instructions -->
+    <aside class="hud-panel hud-panel-right">
+        <div class="panel-header">GESTURE RECOGNITION</div>
+        <div class="status-indicator-box">
+            <div class="status-pulse" id="tracking-dot"></div>
+            <div class="status-text" id="tracking-status">INITIALIZING WEBCAM...</div>
+        </div>
+        <div class="gesture-badge" id="current-gesture">AWAITING HAND</div>
+        
+        <div class="gesture-guide">
+            <div class="guide-title">IRON MAN COMMANDS</div>
+            <div class="guide-item">
+                <span class="icon">🖐️</span>
+                <div class="desc"><strong>OPEN PALM:</strong> Steer & glide 3D Arc Reactor</div>
+            </div>
+            <div class="guide-item">
+                <span class="icon">🤏</span>
+                <div class="desc"><strong>PINCH (Index+Thumb):</strong> Disassemble / Explode CAD layers</div>
+            </div>
+            <div class="guide-item">
+                <span class="icon">📏</span>
+                <div class="desc"><strong>PUSH / PULL:</strong> Move hand closer/farther to zoom</div>
+            </div>
+            <div class="guide-item">
+                <span class="icon">💥</span>
+                <div class="desc"><strong>FORWARD THRUST:</strong> Repulsor Energy Blast!</div>
+            </div>
+            <div class="guide-item">
+                <span class="icon">✊</span>
+                <div class="desc"><strong>FIST:</strong> Snap-reset orientation to center</div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Bottom Left: Picture-in-Picture Webcam Radar Feed -->
+    <div class="hud-pip-container">
+        <div class="pip-label">
+            <span>LIVE OPTICAL TRACKER</span>
+            <span class="pip-tag" id="hand-count-tag">NO HAND</span>
+        </div>
+        <div class="pip-video-wrapper">
+            <video id="webcam-feed" autoplay playsinline muted></video>
+            <canvas id="landmark-canvas"></canvas>
+            <div class="pip-grid"></div>
+        </div>
+    </div>
+
+    <!-- Start / Camera Permission Overlay -->
+    <div id="permission-screen" class="permission-modal">
+        <div class="modal-box">
+            <div class="jarvis-logo-ring">
+                <div class="ring-core"></div>
+            </div>
+            <h2>JARVIS TACTICAL INTERFACE</h2>
+            <p>To control the 3D hologram with hand movements like Iron Man, please grant camera access when prompted.</p>
+            <button id="launch-btn" class="hud-launch-btn">INITIALIZE PROTOCOL</button>
+            <div class="modal-note">Zero cloud latency • Hand tracking processes 100% locally on your device</div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="hologram.js"></script>
+    <script src="gesture-controller.js"></script>
+</body>
+</html>

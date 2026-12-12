@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ORBIT-PRISM // 3D Rotating Satellite & Zoomable Earth</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+    body {
+      background-color: #020617;
+      color: #e0f2fe;
+      font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      overflow: hidden;
+      width: 100vw;
+      height: 100vh;
+    }
+
+    /* 3D WebGL Canvas */
+    #webgl-canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+
+    /* HUD Frame Overlay Matching Reference Image */
+    .hud-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 10;
+      pointer-events: none;
+      display: grid;
+      grid-template-rows: 64px 1fr 54px;
+      grid-template-columns: 310px 1fr 340px;
+      padding: 10px 16px;
+      gap: 12px;
+    }
+
+    .interactive {
+      pointer-events: auto;
+    }
+
+    /* Glass Panels */
+    .cyber-panel {
+      background: rgba(3, 15, 38, 0.76);
+      border: 1px solid rgba(0, 240, 255, 0.35);
+      border-radius: 6px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.8), inset 0 0 16px rgba(0, 240, 255, 0.12);
+      backdrop-filter: blur(6px);
+      position: relative;
+    }
+    .cyber-panel::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 10px;
+      height: 10px;
+      border-top: 2px solid #00f0ff;
+      border-left: 2px solid #00f0ff;
+    }
+    .cyber-panel::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      width: 10px;
+      height: 10px;
+      border-bottom: 2px solid #00f0ff;
+      border-right: 2px solid #00f0ff;
+    }
+
+    /* Top Bar Matching Image Header */
+    .top-bar {
+      grid-column: 1 / -1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 20px;
+      background: linear-gradient(180deg, rgba(8, 28, 60, 0.9) 0%, rgba(2, 12, 30, 0.75) 100%);
+      border-bottom: 1px solid rgba(0, 240, 255, 0.5);
+    }
+    .mission-branding {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .pulse-dot {
+      width: 10px;
+      height: 10px;
+      background: #00ff88;
+      border-radius: 50%;
+      box-shadow: 0 0 10px #00ff88;
+      animation: pulse 1.8s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 0.4; transform: scale(0.85); }
+      50% { opacity: 1; transform: scale(1.25); }
+    }
+    .brand-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: 2px;
+      color: #ffffff;
+      text-transform: uppercase;
+      text-shadow: 0 0 12px rgba(0, 240, 255, 0.6);
+    }
+    .brand-sub {
+      font-size: 0.72rem;
+      color: #38bdf8;
+      letter-spacing: 1px;
+    }
+    .top-clock-area {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      font-size: 0.85rem;
+    }
+    .clock-digit {
+      font-weight: 800;
+      color: #00f0ff;
+      font-variant-numeric: tabular-nums;
+    }
+    .weather-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      color: #93c5fd;
+    }
+
+    /* Left Sidebar: Telemetry & Dials (Exact Image Layout) */
+    .left-panel {
+      grid-column: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 12px;
+      overflow-y: auto;
+    }
+    .panel-title {
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: #00f0ff;
+      border-bottom: 1px solid rgba(0, 240, 255, 0.3);
+      padding-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .telemetry-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.74rem;
+      padding: 3px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    .t-val {
+      color: #38bdf8;
+      font-weight: 700;
+    }
+
+    /* Exact Circular Gauges (76% / 274 Days) */
+    .gauges-container {
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      padding: 8px 0;
+      background: rgba(0, 0, 0, 0.4);
+      border-radius: 6px;
+      border: 1px solid rgba(0, 240, 255, 0.15);
+      margin: 4px 0;
+    }
+    .gauge-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .gauge-ring {
+      width: 72px;
+      height: 72px;
+      position: relative;
+    }
+    .gauge-svg {
+      transform: rotate(-90deg);
+    }
+    .ring-bg {
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.12);
+      stroke-width: 5;
+    }
+    .ring-bar {
+      fill: none;
+      stroke: #00f0ff;
+      stroke-width: 5;
+      stroke-linecap: round;
+      stroke-dasharray: 200;
+      stroke-dashoffset: 48;
+    }
+    .ring-bar.orange { stroke: #ff9900; }
+    .gauge-text {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: #ffffff;
+    }
+    .gauge-label {
+      font-size: 0.64rem;
+      color: #94a3b8;
+      margin-top: 3px;
+      text-transform: uppercase;
+    }
+
+    /* Policy Switcher */
+    .policy-btn-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-top: 4px;
+    }
+    .pol-btn {
+      background: rgba(10, 24, 48, 0.85);
+      border: 1px solid rgba(0, 240, 255, 0.3);
+      color: #94a3b8;
+      padding: 6px 9px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      border-radius: 4px;
+      cursor: pointer;
+      text-align: left;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: all 0.2s;
+    }
+    .pol-btn:hover {
+      background: rgba(0, 240, 255, 0.2);
+      color: #ffffff;
+      border-color: #00f0ff;
+    }
+    .pol-btn.active {
+      background: linear-gradient(90deg, rgba(0, 240, 255, 0.3) 0%, rgba(13, 110, 253, 0.5) 100%);
+      color: #00f0ff;
+      border-color: #00f0ff;
+      box-shadow: 0 0 10px rgba(0, 240, 255, 0.4);
+    }
+    .badge {
+      font-size: 0.58rem;
+      padding: 1px 4px;
+      border-radius: 2px;
+    }
+    .badge-win { background: #00ff88; color: #020617; font-weight: 800; }
+    .badge-miss { background: #ff3366; color: #fff; font-weight: 800; }
+
+    /* Right Sidebar: Operation History Timeline */
+    .right-panel {
+      grid-column: 3;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 12px;
+    }
+    .history-stream {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-right: 4px;
+    }
+    .history-stream::-webkit-scrollbar { width: 4px; }
+    .history-stream::-webkit-scrollbar-thumb { background: rgba(0, 240, 255, 0.3); border-radius: 2px; }
+
+    .history-card {
+      background: rgba(6, 20, 44, 0.85);
+      border: 1px solid rgba(0, 240, 255, 0.2);
+      border-left: 3px solid #00f0ff;
+      border-radius: 4px;
+      padding: 7px 9px;
+      font-size: 0.72rem;
+    }
+    .history-card.l0 {
+      border-left-color: #ff3366;
+      background: rgba(45, 12, 28, 0.85);
+      box-shadow: 0 0 8px rgba(255, 51, 102, 0.3);
+    }
+    .history-card.l1 {
+      border-left-color: #ffb703;
+      background: rgba(38, 28, 12, 0.85);
+    }
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 2px;
+    }
+    .tag-badge {
+      font-weight: 800;
+      font-size: 0.65rem;
+      padding: 1px 4px;
+      border-radius: 2px;
+    }
+    .tag-l0 { background: #ff3366; color: #fff; }
+    .tag-l1 { background: #ffb703; color: #000; }
+    .tag-l2 { background: #00f0ff; color: #000; }
+
+    /* Bottom Control Bar */
+    .bottom-bar {
+      grid-column: 1 / -1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 20px;
+      background: linear-gradient(0deg, rgba(8, 28, 60, 0.9) 0%, rgba(2, 12, 30, 0.75) 100%);
+      border-top: 1px solid rgba(0, 240, 255, 0.4);
+    }
+    .btn-action {
+      background: #00f0ff;
+      color: #020617;
+      border: none;
+      padding: 7px 16px;
+      font-weight: 800;
+      font-size: 0.74rem;
+      border-radius: 4px;
+      cursor: pointer;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      box-shadow: 0 0 12px rgba(0, 240, 255, 0.5);
+      transition: all 0.2s;
+    }
+    .btn-action:hover {
+      background: #38bdf8;
+      box-shadow: 0 0 20px rgba(0, 240, 255, 0.8);
+      transform: translateY(-1px);
+    }
+    .zoom-hint-box {
+      font-size: 0.78rem;
+      color: #38bdf8;
+      background: rgba(0, 240, 255, 0.1);
+      padding: 5px 14px;
+      border-radius: 4px;
+      border: 1px solid rgba(0, 240, 255, 0.3);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 3D Three.js WebGL Canvas -->
+  <canvas id="webgl-canvas"></canvas>
+
+  <!-- HUD Interface Layer Matching Reference Image -->
+  <div class="hud-overlay">
+
+    <!-- Top Bar -->
+    <header class="cyber-panel top-bar interactive">
+      <div class="mission-branding">
+        <div class="pulse-dot"></div>
+        <div>
+          <div class="brand-title">ORBIT-PRISM // MISSION CONTROL</div>
+          <div class="brand-sub">IIST HACKATHON • 3D ROTATING SATELLITE & EARTH • ZOOMABLE VIEW</div>
+        </div>
+      </div>
+      <div class="top-clock-area">
+        <div class="weather-pill">
+          <span>🌧️ 9°C RAIN / FLOOD</span>
+        </div>
+        <div>
+          <span style="font-size: 0.65rem; color: #94a3b8; text-transform: uppercase;">Flight Clock</span>
+          <div class="clock-digit" id="hud-clock">12:22:43 UTC</div>
+        </div>
+        <div>
+          <span style="font-size: 0.65rem; color: #94a3b8; text-transform: uppercase;">Pass Window</span>
+          <div class="clock-digit" id="hud-countdown">574.2 s</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Left Panel: Telemetry & Gauges (Matches exact picture) -->
+    <aside class="cyber-panel left-panel interactive">
+      <div class="panel-title">
+        <span>Basic Information</span>
+        <span>SAT-01</span>
+      </div>
+
+      <div class="telemetry-row"><span>Orbit Altitude</span><span class="t-val">550.0 km (SSO)</span></div>
+      <div class="telemetry-row"><span>Orbital Speed</span><span class="t-val">7.59 km/s</span></div>
+      <div class="telemetry-row"><span>Pass Budget</span><span class="t-val">19.20 MB (600s)</span></div>
+      <div class="telemetry-row"><span>Downlink Bandwidth</span><span class="t-val">256 kbps</span></div>
+
+      <!-- Exact Circular Gauges from Image -->
+      <div class="gauges-container">
+        <div class="gauge-wrapper">
+          <div class="gauge-ring">
+            <svg class="gauge-svg" width="72" height="72">
+              <circle class="ring-bg" cx="36" cy="36" r="30"></circle>
+              <circle class="ring-bar" cx="36" cy="36" r="30"></circle>
+            </svg>
+            <div class="gauge-text">76%</div>
+          </div>
+          <span class="gauge-label">Battery / Power</span>
+        </div>
+
+        <div class="gauge-wrapper">
+          <div class="gauge-ring">
+            <svg class="gauge-svg" width="72" height="72">
+              <circle class="ring-bg" cx="36" cy="36" r="30"></circle>
+              <circle class="ring-bar orange" cx="36" cy="36" r="30"></circle>
+            </svg>
+            <div class="gauge-text">274 d</div>
+          </div>
+          <span class="gauge-label">Mission Elapsed</span>
+        </div>
+      </div>
+
+      <div class="panel-title" style="margin-top: 6px;">
+        <span>Scheduling Policy</span>
+      </div>
+
+      <div class="policy-btn-group">
+        <button class="pol-btn active" onclick="setPolicy('orbit_prism')">
+          <span>ORBIT-PRISM (Proposed)</span>
+          <span class="badge badge-win">BEST</span>
+        </button>
+        <button class="pol-btn" onclick="setPolicy('capture_order')">
+          <span>Capture Order (Baseline 1)</span>
+          <span class="badge">CHRONO</span>
+        </button>
+        <button class="pol-btn" onclick="setPolicy('discard_cloudy')">
+          <span>Discard Cloudy (Baseline 2)</span>
+          <span class="badge badge-miss">48% MISS</span>
+        </button>
+        <button class="pol-btn" onclick="setPolicy('optical_only')">
+          <span>Optical Only (Baseline 3)</span>
+          <span class="badge">NO RADAR</span>
+        </button>
+        <button class="pol-btn" onclick="setPolicy('colour_index')">
+          <span>Colour Index (Baseline 4)</span>
+          <span class="badge">NDWI</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Center Transparent Viewport (3D Earth & Satellite visible!) -->
+    <div></div>
+
+    <!-- Right Panel: Operation History -->
+    <aside class="cyber-panel right-panel interactive">
+      <div class="panel-title">
+        <span>Operation History // Downlink Log</span>
+        <span id="active-policy-tag" style="color: #00ff88;">ORBIT-PRISM</span>
+      </div>
+
+      <div style="display: flex; gap: 8px; font-size: 0.72rem;">
+        <div style="background: rgba(0,0,0,0.4); padding: 3px 6px; border: 1px solid rgba(0,240,255,0.2); border-radius: 3px;">
+          Alert Recall: <span id="val-alert" style="color: #00ff88; font-weight: 800;">100.0%</span>
+        </div>
+        <div style="background: rgba(0,0,0,0.4); padding: 3px 6px; border: 1px solid rgba(0,240,255,0.2); border-radius: 3px;">
+          Miss Rate: <span id="val-miss" style="color: #00ff88; font-weight: 800;">0.0%</span>
+        </div>
+      </div>
+
+      <div class="history-stream" id="history-container">
+        <!-- Live Packet Event Cards -->
+      </div>
+    </aside>
+
+    <!-- Bottom Controls -->
+    <footer class="cyber-panel bottom-bar interactive">
+      <div style="display: flex; align-items: center; gap: 12px;">
+        <button class="btn-action" id="btn-spin" onclick="toggleSpin()">Satellite Spin: ACTIVE</button>
+        <button class="btn-action" style="background: transparent; color: #00f0ff; border: 1px solid #00f0ff;" onclick="zoomToEarth()">Zoom into Earth</button>
+        <button class="btn-action" style="background: transparent; color: #00f0ff; border: 1px solid #00f0ff;" onclick="zoomToSatellite()">Zoom to Satellite</button>
+      </div>
+      <div class="zoom-hint-box">
+        <span>🔍 <strong>Scroll Mouse Wheel</strong> to Zoom In/Out • <strong>Click & Drag</strong> to Rotate 360°</span>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- Three.js 3D Engine: Rotating Earth + Rotating Spacecraft -->
+  <script>
+    let scene, camera, renderer, controls;
+    let earthMesh, cloudsMesh, atmosMesh, moonMesh;
+    let satCraftGroup, laserBeam;
+    let spinActive = true;
+    let passSeconds = 0;
+    let activePolicy = 'orbit_prism';
+
+    const historyData = [
+      { t: 0.00, tile: "tile_005", layer: "L0", size: "32 B", desc: "Flood Emergency Alert (p=0.98, ext=0.85)" },
+      { t: 0.01, tile: "tile_018", layer: "L0", size: "32 B", desc: "Wildfire Thermal Alert (p=0.95, ext=0.70)" },
+      { t: 0.02, tile: "tile_033", layer: "L0", size: "32 B", desc: "SAR Radar Inundation Alert (p=0.92, ext=0.88)" },
+      { t: 1.20, tile: "tile_005", layer: "L1", size: "8.2 KB", desc: "L1 Downsampled Preview Image" },
+      { t: 1.45, tile: "tile_018", layer: "L1", size: "8.0 KB", desc: "L1 Wildfire Thermal Front Contour" },
+      { t: 34.4, tile: "tile_005", layer: "L2", size: "1.05 MB", desc: "L2 Full-Res Tile (Priority-per-Byte #1)" },
+      { t: 68.2, tile: "tile_018", layer: "L2", size: "980 KB", desc: "L2 Full Fire Perimeter Multi-Spectral" },
+      { t: 101.5, tile: "tile_033", layer: "L2", size: "1.02 MB", desc: "L2 SAR Inundation Full Geometry" }
+    ];
+
+    function init3D() {
+      const canvas = document.getElementById('webgl-canvas');
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+
+      // 1. Scene
+      scene = new THREE.Scene();
+
+      // 2. Camera with Zoom Capabilities
+      camera = new THREE.PerspectiveCamera(45, w / h, 0.1, 3000);
+      camera.position.set(0, 10, 36);
+
+      // 3. Renderer
+      renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true });
+      renderer.setSize(w, h);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.3;
+
+      // 4. OrbitControls: Mouse wheel to zoom into Earth!
+      controls = new THREE.OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.06;
+      controls.minDistance = 14;   // Can zoom right above the Earth's surface!
+      controls.maxDistance = 140;  // Can zoom out to deep space
+      controls.target.set(0, 0, 0);
+
+      // 5. Lighting
+      const amb = new THREE.AmbientLight(0x06152e, 1.4);
+      scene.add(amb);
+
+      // Sun illuminating Earth and Satellite
+      const sun = new THREE.DirectionalLight(0xffffff, 2.5);
+      sun.position.set(65, 30, 45);
+      scene.add(sun);
+
+      // Blue Earth Rim Lighting
+      const blueGlow = new THREE.DirectionalLight(0x00f0ff, 1.5);
+      blueGlow.position.set(-60, -20, -40);
+      scene.add(blueGlow);
+
+      // 6. Deep Space Background Starfield & Moon
+      createStarfield();
+      createMoon();
+
+      // 7. 3D Rotating Earth (with city lights, atmosphere and disaster zones)
+      createEarth();
+
+      // 8. 3D Rotating Satellite Matching the Reference Image
+      createSatellite();
+
+      window.addEventListener('resize', onResize);
+      renderHistory();
+      animate();
+    }
+
+    function createStarfield() {
+      const geo = new THREE.BufferGeometry();
+      const count = 3000;
+      const pos = new Float32Array(count * 3);
+      for (let i = 0; i < count * 3; i += 3) {
+        pos[i] = (Math.random() - 0.5) * 1600;
+        pos[i + 1] = (Math.random() - 0.5) * 1600;
+        pos[i + 2] = (Math.random() - 0.5) * 1600;
+      }
+      geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      const mat = new THREE.PointsMaterial({
+        color: 0x93c5fd,
+        size: 1.4,
+        transparent: true,
+        opacity: 0.8
+      });
+      scene.add(new THREE.Points(geo, mat));
+    }
+
+    function createMoon() {
+      const geo = new THREE.SphereGeometry(2.4, 32, 32);
+      const mat = new THREE.MeshStandardMaterial({
+        color: 0x999999,
+        roughness: 0.9,
+        metalness: 0.1
+      });
+      moonMesh = new THREE.Mesh(geo, mat);
+      moonMesh.position.set(52, 16, -55);
+      scene.add(moonMesh);
+    }
+
+    function createEarth() {
+      const earthRadius = 13.0;
+      const earthGeo = new THREE.SphereGeometry(earthRadius, 64, 64);
+
+      // High-res procedural canvas for Earth Day/Night
+      const canvas = document.createElement('canvas');
+      canvas.width = 4096;
+      canvas.height = 2048;
+      const ctx = canvas.getContext('2d');
+
+      // Ocean Base Gradient
+      const grad = ctx.createLinearGradient(0, 0, 0, 2048);
+      grad.addColorStop(0, '#041026');
+      grad.addColorStop(0.5, '#010816');
+      grad.addColorStop(1, '#041026');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 4096, 2048);
+
+      // Coordinate Lat/Long Grid
+      ctx.strokeStyle = 'rgba(0, 240, 255, 0.12)';
+      ctx.lineWidth = 1.5;
+      for (let x = 0; x <= 4096; x += 256) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, 2048);
+        ctx.stroke();
+      }
+      for (let y = 0; y <= 2048; y += 256) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(4096, y);
+        ctx.stroke();
+      }
+
+      // Procedural Continents (Asia, India, Europe, Africa, Americas)
+      ctx.fillStyle = '#0a2548';
+      for (let i = 0; i < 75; i++) {
+        const cx = Math.random() * 4096;
+        const cy = 400 + Math.random() * 1248;
+        const r = 100 + Math.random() * 260;
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Golden Night-Side City Lights
+      ctx.fillStyle = 'rgba(255, 215, 90, 0.85)';
+      for (let i = 0; i < 850; i++) {
+        const cx = Math.random() * 4096;
+        const cy = 450 + Math.random() * 1148;
+        const size = Math.random() * 4 + 1;
+        ctx.fillRect(cx, cy, size, size);
+      }
+
+      // Kerala Flood Disaster Zone (Glowing Cyan/Green)
+      ctx.fillStyle = 'rgba(0, 255, 170, 0.95)';
+      ctx.beginPath();
+      ctx.arc(2600, 1100, 35, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Wildfire Thermal Front (Glowing Red/Orange)
+      ctx.fillStyle = 'rgba(255, 50, 50, 0.95)';
+      ctx.beginPath();
+      ctx.arc(1400, 950, 30, 0, Math.PI * 2);
+      ctx.fill();
+
+      const earthTex = new THREE.CanvasTexture(canvas);
+      const earthMat = new THREE.MeshPhongMaterial({
+        map: earthTex,
+        specular: 0x112244,
+        shininess: 25
+      });
+      earthMesh = new THREE.Mesh(earthGeo, earthMat);
+      // Position Earth slightly to the left matching the photo composition!
+      earthMesh.position.set(-6, -1, -4);
+      scene.add(earthMesh);
+
+      // Cloud Shell
+      const cloudGeo = new THREE.SphereGeometry(earthRadius * 1.015, 48, 48);
+      const cloudMat = new THREE.MeshStandardMaterial({
+        color: 0xffffff,
+        transparent: true,
+        opacity: 0.18,
+        blending: THREE.AdditiveBlending
+      });
+      cloudsMesh = new THREE.Mesh(cloudGeo, cloudMat);
+      cloudsMesh.position.copy(earthMesh.position);
+      scene.add(cloudsMesh);
+
+      // Glowing Blue Atmosphere Shell
+      const atmosGeo = new THREE.SphereGeometry(earthRadius * 1.045, 64, 64);
+      const atmosMat = new THREE.ShaderMaterial({
+        vertexShader: `
+          varying vec3 vNormal;
+          void main() {
+            vNormal = normalize(normalMatrix * normal);
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+          }
+        `,
+        fragmentShader: `
+          varying vec3 vNormal;
+          void main() {
+            float intensity = pow(0.65 - dot(vNormal, vec3(0, 0, 1.0)), 2.0);
+            gl_FragColor = vec4(0.0, 0.8, 1.0, 1.0) * intensity;
+          }
+        `,
+        blending: THREE.AdditiveBlending,
+        side: THREE.BackSide,
+        transparent: true
+      });
+      atmosMesh = new THREE.Mesh(atmosGeo, atmosMat);
+      atmosMesh.position.copy(earthMesh.position);
+      scene.add(atmosMesh);
+    }
+
+    function createSatellite() {
+      satCraftGroup = new THREE.Group();
+
+      // Main White Cargo Cylinder Module
+      const bodyGeo = new THREE.CylinderGeometry(1.2, 1.2, 4.4, 24);
+      const bodyMat = new THREE.MeshStandardMaterial({
+        color: 0xdddddd,
+        metalness: 0.85,
+        roughness: 0.25
+      });
+      const bodyMesh = new THREE.Mesh(bodyGeo, bodyMat);
+      bodyMesh.rotation.z = Math.PI / 2;
+      satCraftGroup.add(bodyMesh);
+
+      // Front Docking Collar Mechanism
+      const dockGeo = new THREE.CylinderGeometry(0.8, 1.2, 1.2, 24);
+      const dockMesh = new THREE.Mesh(dockGeo, bodyMat);
+      dockMesh.rotation.z = Math.PI / 2;
+      dockMesh.position.set(2.8, 0, 0);
+      satCraftGroup.add(dockMesh);
+
+      // Gold Insulation Section (Matches the photo)
+      const foilGeo = new THREE.CylinderGeometry(1.25, 1.25, 1.8, 24);
+      const foilMat = new THREE.MeshStandardMaterial({
+        color: 0xcc9900,
+        metalness: 0.9,
+        roughness: 0.3
+      });
+      const foilMesh = new THREE.Mesh(foilGeo, foilMat);
+      foilMesh.rotation.z = Math.PI / 2;
+      foilMesh.position.set(-2.5, 0, 0);
+      satCraftGroup.add(foilMesh);
+
+      // Rear Rocket Engine Bell
+      const nozzleGeo = new THREE.ConeGeometry(0.8, 1.2, 24, 1, true);
+      const nozzleMat = new THREE.MeshStandardMaterial({ color: 0x222222, metalness: 0.9 });
+      const nozzleMesh = new THREE.Mesh(nozzleGeo, nozzleMat);
+      nozzleMesh.rotation.z = -Math.PI / 2;
+      nozzleMesh.position.set(-3.7, 0, 0);
+      satCraftGroup.add(nozzleMesh);
+
+      // Two Large Solar Panel Arrays (Blue Photovoltaic Grid Cells)
+      const panelMat = new THREE.MeshStandardMaterial({
+        color: 0x0a3d91,
+        metalness: 0.8,
+        roughness: 0.15
+      });
+
+      const wingGeo = new THREE.BoxGeometry(5.4, 0.08, 2.2);
+
+      const leftWing = new THREE.Mesh(wingGeo, panelMat);
+      leftWing.position.set(-0.8, 0, 3.8);
+      leftWing.rotation.x = Math.PI / 6;
+      satCraftGroup.add(leftWing);
+
+      const rightWing = new THREE.Mesh(wingGeo, panelMat);
+      rightWing.position.set(-0.8, 0, -3.8);
+      rightWing.rotation.x = -Math.PI / 6;
+      satCraftGroup.add(rightWing);
+
+      // Communication Dish Antenna
+      const dishGeo = new THREE.SphereGeometry(0.8, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2);
+      const dishMat = new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 0.8 });
+      const dish = new THREE.Mesh(dishGeo, dishMat);
+      dish.position.set(0.6, 1.6, 0);
+      dish.rotation.x = Math.PI * 0.7;
+      satCraftGroup.add(dish);
+
+      // 3D Laser Downlink Cone Pointing to Earth
+      const beamGeo = new THREE.ConeGeometry(2.8, 18, 32, 1, true);
+      const beamMat = new THREE.MeshBasicMaterial({
+        color: 0x00f0ff,
+        transparent: true,
+        opacity: 0.28,
+        side: THREE.DoubleSide
+      });
+      laserBeam = new THREE.Mesh(beamGeo, beamMat);
+      laserBeam.position.set(-6, -7, -4);
+      laserBeam.rotation.z = Math.PI * 0.38;
+      satCraftGroup.add(laserBeam);
+
+      // Position in center foreground matching exact photo composition!
+      satCraftGroup.position.set(4.5, -0.5, 4.0);
+      satCraftGroup.rotation.y = -Math.PI / 5;
+      satCraftGroup.rotation.z = Math.PI / 18;
+      scene.add(satCraftGroup);
+    }
+
+    function onResize() {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    }
+
+    function animate() {
+      requestAnimationFrame(animate);
+
+      // 1. EARTH CONTINUOUSLY ROTATES!
+      if (earthMesh) earthMesh.rotation.y += 0.0012;
+      if (cloudsMesh) cloudsMesh.rotation.y += 0.0015;
+
+      // 2. SATELLITE CONTINUOUSLY ROTATES & FLOATS!
+      if (satCraftGroup && spinActive) {
+        satCraftGroup.rotation.y += 0.003;  // Satellite spins on its axis!
+        satCraftGroup.position.y = -0.5 + Math.sin(Date.now() * 0.0012) * 0.25; // Gentle orbital float
+      }
+
+      // 3. PULSE LASER BEAM
+      if (laserBeam) {
+        laserBeam.material.opacity = 0.2 + 0.12 * Math.sin(Date.now() * 0.006);
+      }
+
+      // Update Pass Countdown & Clock
+      passSeconds += 0.05;
+      if (passSeconds > 600) passSeconds = 0;
+      const rem = Math.max(0, 600 - passSeconds).toFixed(1);
+      document.getElementById('hud-countdown').innerText = rem + ' s';
+
+      const d = new Date();
+      document.getElementById('hud-clock').innerText = d.toTimeString().split(' ')[0] + ' UTC';
+
+      controls.update();
+      renderer.render(scene, camera);
+    }
+
+    // Zoom Functions
+    function zoomToEarth() {
+      // Zooms close into the rotating Earth!
+      controls.target.copy(earthMesh.position);
+      camera.position.set(earthMesh.position.x, earthMesh.position.y + 4, earthMesh.position.z + 18);
+    }
+
+    function zoomToSatellite() {
+      // Zooms right into the spinning Satellite!
+      controls.target.copy(satCraftGroup.position);
+      camera.position.set(satCraftGroup.position.x + 8, satCraftGroup.position.y + 3, satCraftGroup.position.z + 8);
+    }
+
+    function toggleSpin() {
+      spinActive = !spinActive;
+      const btn = document.getElementById('btn-spin');
+      btn.innerText = spinActive ? "Satellite Spin: ACTIVE" : "Satellite Spin: PAUSED";
+      btn.style.background = spinActive ? "#00f0ff" : "rgba(255,255,255,0.2)";
+    }
+
+    // Policy Switcher Logic
+    function setPolicy(key) {
+      activePolicy = key;
+      document.querySelectorAll('.pol-btn').forEach(b => b.classList.remove('active'));
+      event.currentTarget.classList.add('active');
+
+      const tag = document.getElementById('active-policy-tag');
+      const valAlert = document.getElementById('val-alert');
+      const valMiss = document.getElementById('val-miss');
+
+      if (key === 'orbit_prism') {
+        tag.innerText = "ORBIT-PRISM (Proposed)";
+        tag.style.color = "#00ff88";
+        valAlert.innerText = "100.0%";
+        valMiss.innerText = "0.0%";
+        valMiss.style.color = "#00ff88";
+      } else if (key === 'discard_cloudy') {
+        tag.innerText = "Discard Cloudy (Baseline 2)";
+        tag.style.color = "#ff3366";
+        valAlert.innerText = "N/A";
+        valMiss.innerText = "48.3% (CRITICAL MISS)";
+        valMiss.style.color = "#ff3366";
+      } else {
+        tag.innerText = key.replace('_', ' ').toUpperCase();
+        tag.style.color = "#ffb703";
+        valAlert.innerText = "N/A";
+        valMiss.innerText = "0.0%";
+        valMiss.style.color = "#00ff88";
+      }
+
+      renderHistory();
+    }
+
+    function renderHistory() {
+      const container = document.getElementById('history-container');
+      container.innerHTML = '';
+
+      let list = historyData;
+      if (activePolicy === 'discard_cloudy') {
+        list = historyData.filter(e => e.layer === "L2" && !e.desc.includes("SAR"));
+      } else if (activePolicy !== 'orbit_prism') {
+        list = historyData.filter(e => e.layer === "L2");
+      }
+
+      list.forEach(p => {
+        const card = document.createElement('div');
+        card.className = `history-card ${p.layer.toLowerCase()}`;
+        card.innerHTML = `
+          <div class="card-top">
+            <span class="tag-badge tag-${p.layer.toLowerCase()}">${p.layer}</span>
+            <span style="color: #94a3b8; font-size: 0.68rem;">T+${p.t.toFixed(2)}s • ${p.size}</span>
+          </div>
+          <div style="color: #e2e8f0; margin-top: 2px;"><strong>${p.tile}</strong>: ${p.desc}</div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    window.onload = () => {
+      init3D();
+    };
+  </script>
+</body>
+</html>

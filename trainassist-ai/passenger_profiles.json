@@ -1,0 +1,34 @@
+[
+  {
+    "id": "fam_1",
+    "name": "Akhilesh S",
+    "relation": "Son",
+    "birth_year": 2008,
+    "gender": "Male",
+    "berth_preference": "Middle"
+  },
+  {
+    "id": "fam_2",
+    "name": "Kaushik S",
+    "relation": "Son",
+    "birth_year": 2012,
+    "gender": "Male",
+    "berth_preference": "Middle"
+  },
+  {
+    "id": "fam_3",
+    "name": "Deepa S",
+    "relation": "Mother",
+    "birth_year": 1981,
+    "gender": "Female",
+    "berth_preference": "Lower"
+  },
+  {
+    "id": "fam_4",
+    "name": "Sukumar Kaliyaperumal",
+    "relation": "Father",
+    "birth_year": 1979,
+    "gender": "Male",
+    "berth_preference": "Lower"
+  }
+]

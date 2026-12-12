@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TrainAssistAI - Premium Railway Booking Concierge</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <!-- QR Code Generator Library as fallback -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head>
+<body>
+    <!-- Top Modern Navbar -->
+    <header class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <div class="logo-box">🚆</div>
+                <div>
+                    <h1 class="brand-title">TrainAssistAI</h1>
+                    <span class="brand-sub">IRCTC Authorized Agent Experience</span>
+                </div>
+            </div>
+
+            <div class="nav-actions">
+                <button class="nav-family-btn" onclick="openFamilyManagerModal()">
+                    <span>👥</span>
+                    <span>Family Passenger List</span>
+                    <span class="family-count-badge" id="navFamilyCount">4</span>
+                </button>
+                <div class="nav-family-btn" style="cursor: default; background: #f8fafc;">
+                    <span>📱</span>
+                    <span><strong>+91 90435 79096</strong></span>
+                </div>
+                <div class="nav-security-badge">
+                    <span>🔐</span>
+                    <span>RBI 2FA &amp; OTP Secured</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Page Hero & Search Section -->
+    <main class="main-wrapper">
+        <!-- BOOK TICKET Search Card (Exact Match to User Reference) -->
+        <section class="search-card-container">
+            <div class="book-ticket-card">
+                <div class="card-header-bar">
+                    <h2 class="card-heading">BOOK TICKET</h2>
+                    <span class="live-indicator">● LIVE AVAILABILITY</span>
+                </div>
+
+                <form id="searchForm" onsubmit="handleSearchSubmit(event)">
+                    <!-- Row 1: From, Swap, To -->
+                    <div class="stations-row">
+                        <div class="field-container">
+                            <label class="floating-tag">From</label>
+                            <div class="field-box">
+                                <span class="field-icon">➤</span>
+                                <input 
+                                    type="text" 
+                                    id="fromCity" 
+                                    placeholder="Enter origin city or station" 
+                                    value="Chennai" 
+                                    required 
+                                    autocomplete="off"
+                                />
+                            </div>
+                        </div>
+
+                        <button type="button" class="swap-stations-btn" onclick="swapStations()" title="Swap Origin & Destination">
+                            ⇄
+                        </button>
+
+                        <div class="field-container">
+                            <label class="floating-tag">To</label>
+                            <div class="field-box">
+                                <span class="field-icon">📍</span>
+                                <input 
+                                    type="text" 
+                                    id="toCity" 
+                                    placeholder="Enter destination city or station" 
+                                    value="Bangalore" 
+                                    required 
+                                    autocomplete="off"
+                                />
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Row 2: Date & Class -->
+                    <div class="params-row">
+                        <div class="field-container">
+                            <label class="floating-tag">DD/MM/YYYY *</label>
+                            <div class="field-box">
+                                <span class="field-icon">📅</span>
+                                <input type="date" id="journeyDate" required />
+                            </div>
+                        </div>
+
+                        <div class="field-container">
+                            <div class="field-box">
+                                <span class="field-icon">💼</span>
+                                <select id="travelClass">
+                                    <option value="ALL">All Classes</option>
+                                    <option value="SL">Second Class Sleeper (SL)</option>
+                                    <option value="3A">AC 3 Tier (3A)</option>
+                                    <option value="2A">AC 2 Tier (2A)</option>
+                                    <option value="1A">AC First Class (1A)</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Row 3: Quota & Search CTA -->
+                    <div class="action-row">
+                        <div class="field-container quota-container">
+                            <div class="field-box">
+                                <span class="field-icon">▦</span>
+                                <select id="quota">
+                                    <option value="GENERAL">GENERAL</option>
+                                    <option value="TATKAL">TATKAL</option>
+                                    <option value="LADIES">LADIES</option>
+                                    <option value="LOWER BERTH">LOWER BERTH / SR. CITIZEN</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="cta-search-btn" id="searchBtn">
+                            <span>Search Trains</span>
+                            <span class="arrow-svg">➔</span>
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Popular Corridor Chips -->
+                <div class="popular-corridors">
+                    <span class="corridor-title">Popular Routes:</span>
+                    <button type="button" class="corridor-chip" onclick="quickFill('Chennai', 'Bangalore')">Chennai Central ➔ Bangalore</button>
+                    <button type="button" class="corridor-chip" onclick="quickFill('Bangalore', 'Chennai')">Bangalore ➔ Chennai Central</button>
+                    <button type="button" class="corridor-chip" onclick="quickFill('Bangalore', 'Hyderabad')">Bangalore ➔ Hyderabad</button>
+                    <button type="button" class="corridor-chip" onclick="quickFill('New Delhi', 'Mumbai')">New Delhi ➔ Mumbai</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Train Search Results Section -->
+        <section id="resultsSection" class="results-wrapper hidden">
+            <div id="trainsContainer"></div>
+        </section>
+
+        <!-- Universal Interactive Modal (Booking / Family Selection / Bank OTP / Ticket) -->
+        <div id="appModal" class="modal-backdrop hidden">
+            <div class="modal-dialog" id="modalContent">
+                <!-- Injected dynamically by app.js -->
+            </div>
+        </div>
+    </main>
+
+    <script src="app.js"></script>
+</body>
+</html>

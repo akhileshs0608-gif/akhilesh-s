@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>MediSense AI Doctor</title>
+  
+  <!-- PWA & Mobile Meta Tags -->
+  <link rel="manifest" href="/static/manifest.json">
+  <meta name="theme-color" content="#0f4c81">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="apple-touch-icon" href="/static/icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="/static/icons/icon-192.png">
+
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: #0f172a;
+      color: #f8fafc;
+      overflow-x: hidden;
+      padding-bottom: 120px;
+    }
+
+    /* Top App Bar */
+    .app-bar {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(15, 23, 42, 0.95);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 12px 16px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .brand {
+      display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 1.15rem; color: #38bdf8;
+    }
+    .install-btn {
+      background: linear-gradient(135deg, #2563eb, #06b6d4);
+      color: white; border: none; padding: 6px 12px; border-radius: 20px;
+      font-size: 0.8rem; font-weight: 600; cursor: pointer; display: none;
+    }
+
+    /* Screens Container */
+    .screen { display: none; padding: 16px; animation: fadeIn 0.25s ease-in-out; }
+    .screen.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Spotify-Style Bottom Nav */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 99;
+      background: rgba(15, 23, 42, 0.96);
+      backdrop-filter: blur(16px);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex; justify-content: space-around; align-items: center;
+      padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+      height: 64px;
+    }
+    .nav-item {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      color: #94a3b8; text-decoration: none; font-size: 0.72rem; font-weight: 500;
+      background: none; border: none; cursor: pointer; flex: 1; transition: 0.2s;
+    }
+    .nav-item .icon { font-size: 1.35rem; margin-bottom: 2px; }
+    .nav-item.active { color: #38bdf8; font-weight: 700; }
+
+    /* Floating Center Scan Button */
+    .nav-scan-btn {
+      background: linear-gradient(135deg, #0284c7, #0d9488);
+      color: white; border-radius: 50%; width: 48px; height: 48px;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 4px 14px rgba(2, 132, 199, 0.4);
+      margin-top: -20px; font-size: 1.5rem;
+    }
+
+    /* Floating Audio Player (Spotify Mini-Player style) */
+    .floating-audio-bar {
+      position: fixed; bottom: 64px; left: 8px; right: 8px; z-index: 98;
+      background: linear-gradient(90deg, #1e293b, #0f172a);
+      border: 1px solid #334155; border-radius: 12px;
+      padding: 10px 14px;
+      display: none; align-items: center; justify-content: space-between;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+    }
+    .audio-info { display: flex; align-items: center; gap: 10px; overflow: hidden; }
+    .audio-avatar { font-size: 1.6rem; }
+    .audio-text h4 { font-size: 0.88rem; font-weight: 600; color: #f8fafc; white-space: nowrap; }
+    .audio-text p { font-size: 0.75rem; color: #38bdf8; }
+    .play-btn {
+      background: #38bdf8; color: #0f172a; border: none; border-radius: 50%;
+      width: 38px; height: 38px; font-size: 1.1rem; display: flex; align-items: center;
+      justify-content: center; cursor: pointer; flex-shrink: 0;
+    }
+
+    /* Cards & Components */
+    .card {
+      background: #1e293b; border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 16px; padding: 18px; margin-bottom: 14px;
+    }
+    .hero-card {
+      background: linear-gradient(135deg, #0369a1, #0f766e);
+      border-radius: 20px; padding: 22px; margin-bottom: 18px;
+    }
+    .hero-card h2 { font-size: 1.45rem; font-weight: 700; margin-bottom: 6px; }
+    .hero-card p { font-size: 0.92rem; opacity: 0.9; }
+
+    /* Action Buttons */
+    .btn-primary {
+      width: 100%; background: linear-gradient(135deg, #0284c7, #0d9488);
+      color: white; border: none; padding: 14px; border-radius: 12px;
+      font-size: 1rem; font-weight: 700; cursor: pointer; display: flex;
+      align-items: center; justify-content: center; gap: 8px;
+    }
+    .btn-secondary {
+      width: 100%; background: #334155; color: #f1f5f9; border: none;
+      padding: 12px; border-radius: 12px; font-size: 0.92rem; font-weight: 600;
+      cursor: pointer; margin-top: 8px;
+    }
+
+    /* Select & Input */
+    select, input, textarea {
+      width: 100%; background: #0f172a; border: 1px solid #334155;
+      color: #f8fafc; padding: 12px 14px; border-radius: 10px;
+      font-size: 0.95rem; margin-top: 6px; margin-bottom: 14px;
+    }
+
+    /* Badges */
+    .badge-veg { background: #064e3b; color: #6ee7b7; padding: 4px 10px; border-radius: 8px; font-size: 0.8rem; font-weight: 600; display: inline-block; margin: 3px; }
+    .badge-fruit { background: #78350f; color: #fde68a; padding: 4px 10px; border-radius: 8px; font-size: 0.8rem; font-weight: 600; display: inline-block; margin: 3px; }
+    .badge-meal { background: #312e81; color: #c7d2fe; padding: 4px 10px; border-radius: 8px; font-size: 0.8rem; font-weight: 600; display: inline-block; margin: 3px; }
+    .badge-avoid { background: #7f1d1d; color: #fca5a5; padding: 4px 10px; border-radius: 8px; font-size: 0.8rem; font-weight: 600; display: inline-block; margin: 3px; }
+
+    /* Timetable Box */
+    .timetable-item {
+      background: #0f172a; border-left: 4px solid #38bdf8;
+      border-radius: 8px; padding: 12px; margin-bottom: 10px;
+    }
+    .timetable-item h5 { color: #38bdf8; font-size: 0.85rem; font-weight: 700; margin-bottom: 4px; }
+    .timetable-item p { font-size: 0.92rem; color: #e2e8f0; }
+
+    /* Spinner */
+    .spinner {
+      border: 3px solid rgba(255,255,255,0.1); border-top: 3px solid #38bdf8;
+      border-radius: 50%; width: 24px; height: 24px; animation: spin 0.8s linear infinite;
+      display: inline-block;
+    }
+    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+
+  <!-- Top App Header -->
+  <header class="app-bar">
+    <div class="brand">
+      <span>🩺</span> MediSense AI Doctor
+    </div>
+    <button id="pwa-install-btn" class="install-btn">📲 Install App</button>
+  </header>
+
+  <!-- SCREEN 1: HOME -->
+  <main id="screen-home" class="screen active">
+    <div class="hero-card">
+      <h2>Namaste! 🙏</h2>
+      <p>Your 24/7 AI Medical Doctor. Scan any lab report to get instant diagnosis, deficiencies, and personalized Indian diet therapy.</p>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-bottom: 12px; font-size: 1.1rem; color: #38bdf8;">⚡ Quick Scanner</h3>
+      <p style="font-size: 0.9rem; color: #94a3b8; margin-bottom: 14px;">Point your phone camera at a blood test, pathology, or clinic lab report.</p>
+      <button class="btn-primary" onclick="goToScreen('screen-scanner')">📷 Open Camera Scanner</button>
+      <button class="btn-secondary" onclick="loadSampleAndAnalyze()">⚡ Load Verified Sample Report</button>
+    </div>
+
+    <div class="card">
+      <h4 style="color: #10b981; margin-bottom: 6px;">🌿 Today's Indian Health Tip</h4>
+      <p style="font-size: 0.9rem; color: #cbd5e1; line-height: 1.5;">
+        Drink a glass of warm water with soaked methi (fenugreek) seeds or a pinch of turmeric every morning to regulate fasting blood glucose and soothe inflammation.
+      </p>
+    </div>
+  </main>
+
+  <!-- SCREEN 2: SCANNER -->
+  <section id="screen-scanner" class="screen">
+    <h2 style="margin-bottom: 14px;">📷 Scan Lab Report</h2>
+
+    <div class="card" style="text-align: center; padding: 24px;">
+      <div style="font-size: 2.8rem; margin-bottom: 10px;">📄</div>
+      <h4>Take Photo or Select File</h4>
+      <p style="font-size: 0.85rem; color: #94a3b8; margin: 8px 0 16px;">Supports photos from Phone Camera, Gallery, and PDF reports.</p>
+      
+      <!-- Direct phone camera capture input -->
+      <label class="btn-primary" style="margin-bottom: 10px; cursor: pointer;">
+        📸 Open Phone Camera
+        <input type="file" id="cameraInput" accept="image/*" capture="environment" style="display: none;" onchange="handleFileSelect(this)">
+      </label>
+
+      <label class="btn-secondary" style="cursor: pointer; display: block;">
+        📁 Upload PDF / Image File
+        <input type="file" id="fileInput" accept="image/*,.pdf" style="display: none;" onchange="handleFileSelect(this)">
+      </label>
+      
+      <div id="file-preview-text" style="font-size: 0.85rem; color: #38bdf8; margin-top: 10px; display: none;"></div>
+    </div>
+
+    <div class="card">
+      <label style="font-size: 0.88rem; font-weight: 600; color: #38bdf8;">🗣️ In Which Language Should I Explain?</label>
+      <select id="langSelect">
+        <option value="English">English</option>
+        <option value="Tamil (தமிழ்)" selected>Tamil (தமிழ்)</option>
+        <option value="Hindi (हिंदी)">Hindi (हिंदी)</option>
+        <option value="Telugu (తెలుగు)">Telugu (తెలుగు)</option>
+        <option value="Bengali (বাংলা)">Bengali (বাংলা)</option>
+        <option value="Marathi (मराठी)">Marathi (मराठी)</option>
+        <option value="Gujarati (ગુજરાતી)">Gujarati (ગુજરાતી)</option>
+        <option value="Kannada (ಕನ್ನಡ)">Kannada (ಕನ್ನಡ)</option>
+        <option value="Malayalam (മലയാളം)">Malayalam (മലയാളം)</option>
+        <option value="Spanish (Español)">Spanish (Español)</option>
+      </select>
+
+      <label style="font-size: 0.88rem; font-weight: 600; color: #94a3b8;">Optional: What symptoms are you having?</label>
+      <input type="text" id="symptomsInput" placeholder="e.g. fatigue, dizziness, bone ache...">
+
+      <button id="analyze-btn" class="btn-primary" onclick="runAnalysis()">
+        🩺 Analyze & Prescribe Indian Diet
+      </button>
+    </div>
+  </section>
+
+  <!-- SCREEN 3: DIAGNOSTICS & DEFICIENCIES -->
+  <section id="screen-diagnosis" class="screen">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+      <h2>🔬 Diagnosis & Deficiencies</h2>
+      <span id="patient-status-tag" style="padding: 4px 12px; border-radius: 12px; font-size: 0.8rem; font-weight: 700; background: #eab308; color: #713f12;">Attention</span>
+    </div>
+
+    <div class="card" id="patient-info-card">
+      <h4 id="disp-patient-name" style="color: #38bdf8; margin-bottom: 4px;">Patient: Loading...</h4>
+      <p id="disp-patient-meta" style="font-size: 0.85rem; color: #94a3b8;">34 Y / Male | Diagnostic Panel</p>
+    </div>
+
+    <!-- Container for dynamic disease/deficiency cards -->
+    <div id="breakdown-cards-container">
+      <p style="color: #94a3b8; font-size: 0.9rem;">No report analyzed yet. Scan a lab report from the Scanner tab.</p>
+    </div>
+  </section>
+
+  <!-- SCREEN 4: INDIAN DIET CHART -->
+  <section id="screen-diet" class="screen">
+    <h2 style="margin-bottom: 12px;">🥗 Indian Daily Diet Chart</h2>
+    <p style="font-size: 0.88rem; color: #94a3b8; margin-bottom: 16px;">Targeted meal schedule to replenish your deficiencies, boost hemoglobin, and balance blood sugar:</p>
+
+    <div class="card" id="diet-chart-container">
+      <p style="color: #94a3b8; font-size: 0.9rem;">Analyze a report to view your personalized timetable.</p>
+    </div>
+  </section>
+
+  <!-- SCREEN 5: AI DOCTOR CHAT -->
+  <section id="screen-chat" class="screen">
+    <h2 style="margin-bottom: 12px;">💬 Chat with AI Doctor</h2>
+    <div id="chat-messages" style="height: 350px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px;">
+      <div style="background: #1e293b; padding: 12px; border-radius: 12px; max-width: 85%;">
+        🩺 <b>AI Doctor:</b> Hello! I am here to help you understand your lab report, symptoms, and food choices. What would you like to ask?
+      </div>
+    </div>
+    <div style="display: flex; gap: 8px;">
+      <input type="text" id="chatInput" placeholder="Ask your question..." style="margin: 0;">
+      <button class="btn-primary" style="width: auto; padding: 0 18px;" onclick="sendChatMessage()">Send</button>
+    </div>
+  </section>
+
+  <!-- Floating Audio Player (Spotify Mini-Player style) -->
+  <aside id="floatingPlayer" class="floating-audio-bar">
+    <div class="audio-info">
+      <div class="audio-avatar">🩺</div>
+      <div class="audio-text">
+        <h4 id="audio-title">Doctor's Consultation</h4>
+        <p id="audio-subtitle">Speaking in Tamil...</p>
+      </div>
+    </div>
+    <button id="playPauseBtn" class="play-btn" onclick="toggleAudio()">▶</button>
+  </aside>
+  <audio id="nativeAudio"></audio>
+
+  <!-- Spotify-Style Bottom Navigation Bar -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" onclick="goToScreen('screen-home', this)">
+      <span class="icon">🏠</span>
+      <span>Home</span>
+    </button>
+    <button class="nav-item" onclick="goToScreen('screen-diagnosis', this)">
+      <span class="icon">🔬</span>
+      <span>Diagnosis</span>
+    </button>
+    <button class="nav-item" onclick="goToScreen('screen-scanner', this)">
+      <div class="nav-scan-btn">📷</div>
+      <span>Scan</span>
+    </button>
+    <button class="nav-item" onclick="goToScreen('screen-diet', this)">
+      <span class="icon">🥗</span>
+      <span>Diet</span>
+    </button>
+    <button class="nav-item" onclick="goToScreen('screen-chat', this)">
+      <span class="icon">💬</span>
+      <span>Doctor</span>
+    </button>
+  </nav>
+
+  <script>
+    // Screen Navigation
+    function goToScreen(screenId, navEl) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(screenId).classList.add('active');
+      if (navEl) {
+        document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+        navEl.classList.add('active');
+      }
+      window.scrollTo(0, 0);
+    }
+
+    // Selected File storage
+    let selectedFile = null;
+    let currentAnalysisData = null;
+
+    function handleFileSelect(input) {
+      if (input.files && input.files[0]) {
+        const file = input.files[0];
+        const preview = document.getElementById('file-preview-text');
+        preview.innerText = '⏳ Processing ' + file.name + '...';
+        preview.style.display = 'block';
+
+        if (file.type.startsWith('image/')) {
+          const reader = new FileReader();
+          reader.onload = (e) => {
+            const img = new Image();
+            img.onload = () => {
+              const canvas = document.createElement('canvas');
+              let width = img.width;
+              let height = img.height;
+              const maxDim = 1500;
+              if (width > maxDim || height > maxDim) {
+                if (width > height) {
+                  height = Math.round((height * maxDim) / width);
+                  width = maxDim;
+                } else {
+                  width = Math.round((width * maxDim) / height);
+                  height = maxDim;
+                }
+              }
+              canvas.width = width;
+              canvas.height = height;
+              const ctx = canvas.getContext('2d');
+              ctx.drawImage(img, 0, 0, width, height);
+              canvas.toBlob((blob) => {
+                selectedFile = new File([blob], file.name.replace(/\.[^/.]+$/, "") + ".jpg", { type: "image/jpeg" });
+                preview.innerText = '✅ Ready: ' + selectedFile.name + ' (' + Math.round(selectedFile.size / 1024) + ' KB)';
+              }, 'image/jpeg', 0.85);
+            };
+            img.src = e.target.result;
+          };
+          reader.readAsDataURL(file);
+        } else {
+          selectedFile = file;
+          preview.innerText = '✅ Ready: ' + file.name;
+        }
+      }
+    }
+
+    // PWA Install Prompt handling
+    let deferredPrompt;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      const btn = document.getElementById('pwa-install-btn');
+      btn.style.display = 'block';
+      btn.addEventListener('click', () => {
+        btn.style.display = 'none';
+        deferredPrompt.prompt();
+      });
+    });
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/static/sw.js').catch(console.error);
+    }
+
+    // Run Analysis
+    async function runAnalysis() {
+      if (!selectedFile) {
+        alert("Please take a photo or select a lab report file first!");
+        return;
+      }
+      const lang = document.getElementById('langSelect').value;
+      const symptoms = document.getElementById('symptomsInput').value;
+      const btn = document.getElementById('analyze-btn');
+      btn.innerHTML = '<span class="spinner"></span> Analyzing Report...';
+      btn.disabled = true;
+
+      const formData = new FormData();
+      formData.append('file', selectedFile);
+      formData.append('language', lang);
+      formData.append('symptoms', symptoms);
+
+      try {
+        const resp = await fetch('/api/analyze', { method: 'POST', body: formData });
+        const data = await resp.json();
+        if (data.error) {
+          alert('Analysis Error: ' + data.error);
+        } else {
+          renderAnalysisResults(data, lang);
+        }
+      } catch (err) {
+        alert('Network Error: ' + err.message);
+      } finally {
+        btn.innerHTML = '🩺 Analyze & Prescribe Indian Diet';
+        btn.disabled = false;
+      }
+    }
+
+    // Load Sample Test
+    async function loadSampleAndAnalyze() {
+      goToScreen('screen-scanner');
+      const lang = document.getElementById('langSelect').value;
+      const btn = document.getElementById('analyze-btn');
+      btn.innerHTML = '<span class="spinner"></span> Loading & Analyzing Sample...';
+      btn.disabled = true;
+
+      try {
+        const resp = await fetch('/api/sample?language=' + encodeURIComponent(lang));
+        const data = await resp.json();
+        renderAnalysisResults(data, lang);
+      } catch (err) {
+        alert('Error: ' + err.message);
+      } finally {
+        btn.innerHTML = '🩺 Analyze & Prescribe Indian Diet';
+        btn.disabled = false;
+      }
+    }
+
+    // Render Results into Mobile Screens
+    function renderAnalysisResults(data, lang) {
+      currentAnalysisData = data;
+
+      // 1. Patient info
+      document.getElementById('disp-patient-name').innerText = 'Patient: ' + (data.patient_name || 'Patient');
+      document.getElementById('disp-patient-meta').innerText = (data.patient_age_sex || '') + ' | ' + (data.test_panel_name || 'Diagnostic Panel');
+
+      // Status tag
+      const statusTag = document.getElementById('patient-status-tag');
+      statusTag.innerText = data.urgency_level || 'Attention';
+      statusTag.style.background = data.urgency_level === 'Normal' ? '#065f46' : (data.urgency_level === 'Urgent' ? '#991b1b' : '#854d0e');
+      statusTag.style.color = 'white';
+
+      // 2. Render Breakdown Cards
+      const container = document.getElementById('breakdown-cards-container');
+      container.innerHTML = '';
+      const items = data.disease_deficiency_breakdown || [];
+      items.forEach((item, idx) => {
+        const vegHtml = (item.indian_vegetables_and_greens || []).map(v => `<span class="badge-veg">🥬 ${v}</span>`).join(' ');
+        const fruitHtml = (item.indian_fruits_and_dryfruits || []).map(f => `<span class="badge-fruit">🍎 ${f}</span>`).join(' ');
+        const mealHtml = (item.indian_foods_and_dals_to_eat || []).map(m => `<span class="badge-meal">🍛 ${m}</span>`).join(' ');
+        const avoidHtml = (item.foods_to_strictly_avoid || []).map(a => `<span class="badge-avoid">🚫 ${a}</span>`).join(' ');
+
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.style.borderLeft = '5px solid #0284c7';
+        card.innerHTML = `
+          <h3 style="color: #38bdf8; font-size: 1.05rem; margin-bottom: 6px;">${idx + 1}. 🩺 ${item.problem_or_disease}</h3>
+          <p style="color: #f87171; font-size: 0.92rem; margin: 4px 0;"><b>🩸 Deficiency:</b> ${item.deficiency_and_lab_findings}</p>
+          <p style="color: #cbd5e1; font-size: 0.88rem; margin: 6px 0;"><b>⚠️ Symptoms:</b> ${item.patient_symptoms_and_harm}</p>
+          
+          <div style="margin: 8px 0;"><b style="color: #34d399; font-size: 0.85rem;">🥬 Indian Greens & Veggies:</b><br>${vegHtml}</div>
+          <div style="margin: 8px 0;"><b style="color: #fbbf24; font-size: 0.85rem;">🍎 Indian Fruits & Dry Fruits:</b><br>${fruitHtml}</div>
+          <div style="margin: 8px 0;"><b style="color: #a5b4fc; font-size: 0.85rem;">🍛 Indian Dals & Meals:</b><br>${mealHtml}</div>
+          <div style="margin: 8px 0;"><b style="color: #f87171; font-size: 0.85rem;">🚫 Foods to Avoid:</b><br>${avoidHtml}</div>
+          
+          <div style="background: rgba(255,255,255,0.04); padding: 8px; border-radius: 8px; margin-top: 8px; font-size: 0.88rem; color: #e2e8f0;">
+            💡 <b>Advice:</b> ${item.doctor_medical_advice}
+          </div>
+        `;
+        container.appendChild(card);
+      });
+
+      // 3. Render Diet Timetable
+      const diet = data.indian_diet_chart || {};
+      const dietContainer = document.getElementById('diet-chart-container');
+      dietContainer.innerHTML = `
+        <div class="timetable-item"><h5>🌅 EARLY MORNING</h5><p>${diet.early_morning || 'Warm methi water & soaked almonds'}</p></div>
+        <div class="timetable-item"><h5>🍳 BREAKFAST</h5><p>${diet.breakfast || 'Ragi dosa or oats upma'}</p></div>
+        <div class="timetable-item"><h5>🍎 MID-MORNING</h5><p>${diet.mid_morning_fruit || 'Pomegranate or amla'}</p></div>
+        <div class="timetable-item"><h5>🥗 LUNCH THALI</h5><p>${diet.lunch || 'Millet roti with palak dal and buttermilk'}</p></div>
+        <div class="timetable-item"><h5>🍵 EVENING SNACK</h5><p>${diet.evening_snack || 'Roasted sundal / chana'}</p></div>
+        <div class="timetable-item"><h5>🌙 DINNER</h5><p>${diet.dinner || 'Moong dal khichdi & vegetable soup'}</p></div>
+        <div class="timetable-item"><h5>🥛 BEDTIME</h5><p>${diet.bedtime || 'Warm haldi milk'}</p></div>
+        <div style="padding: 10px; background: rgba(56, 189, 248, 0.1); border-radius: 8px; margin-top: 10px; font-size: 0.85rem; color: #38bdf8;">
+          💧 <b>Habits:</b> ${diet.hydration_and_habits || '2.5L water daily, 15 min morning sun, cook in iron kadai.'}
+        </div>
+      `;
+
+      // 4. Setup Floating Audio Player & Autoplay
+      const audioText = data.doctor_voice_explanation || '';
+      if (audioText) {
+        setupFloatingPlayer(audioText, lang);
+      }
+
+      // Switch to Diagnosis tab
+      goToScreen('screen-diagnosis', document.querySelectorAll('.nav-item')[1]);
+    }
+
+    // Floating Audio Controller
+    function setupFloatingPlayer(text, lang) {
+      const playerBar = document.getElementById('floatingPlayer');
+      const audioEl = document.getElementById('nativeAudio');
+      const sub = document.getElementById('audio-subtitle');
+      sub.innerText = 'Doctor speaking in ' + lang;
+      playerBar.style.display = 'flex';
+
+      const audioUrl = '/api/audio?text=' + encodeURIComponent(text) + '&lang=' + encodeURIComponent(lang);
+      audioEl.src = audioUrl;
+      audioEl.play().then(() => {
+        document.getElementById('playPauseBtn').innerText = '⏸';
+      }).catch(console.warn);
+
+      audioEl.onended = () => { document.getElementById('playPauseBtn').innerText = '▶'; };
+    }
+
+    function toggleAudio() {
+      const audioEl = document.getElementById('nativeAudio');
+      const btn = document.getElementById('playPauseBtn');
+      if (audioEl.paused) {
+        audioEl.play();
+        btn.innerText = '⏸';
+      } else {
+        audioEl.pause();
+        btn.innerText = '▶';
+      }
+    }
+
+    // Follow-up Chat
+    async function sendChatMessage() {
+      const inp = document.getElementById('chatInput');
+      const msg = inp.value.trim();
+      if (!msg) return;
+      inp.value = '';
+
+      const container = document.getElementById('chat-messages');
+      container.innerHTML += `<div style="background: #0284c7; padding: 10px 14px; border-radius: 12px; align-self: flex-end; max-width: 80%;">${msg}</div>`;
+      container.scrollTop = container.scrollHeight;
+
+      try {
+        const resp = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            question: msg,
+            context: currentAnalysisData,
+            language: document.getElementById('langSelect').value
+          })
+        });
+        const res = await resp.json();
+        container.innerHTML += `<div style="background: #1e293b; padding: 10px 14px; border-radius: 12px; max-width: 85%;">🩺 <b>Doctor:</b> ${res.reply}</div>`;
+        container.scrollTop = container.scrollHeight;
+      } catch (e) {
+        container.innerHTML += `<div style="color: #f87171; font-size: 0.85rem;">Error: ${e.message}</div>`;
+      }
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3D Rotating DNA Logo</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 48%, #09587a 0%, #064865 56%, #04344a 100%);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      color: #fcfdfd;
+    }
+    #gl-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: grab;
+    }
+    #gl-canvas:active { cursor: grabbing; }
+    .bar {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(4, 38, 54, 0.72);
+      border: 1px solid rgba(252, 253, 253, 0.16);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      max-width: calc(100vw - 24px);
+    }
+    button {
+      appearance: none;
+      border: 1px solid rgba(252, 253, 253, 0.22);
+      background: rgba(252, 253, 253, 0.08);
+      color: #fcfdfd;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 150ms ease, color 150ms ease;
+    }
+    button:hover { background: rgba(252, 253, 253, 0.18); }
+    button.active {
+      background: #83cb81;
+      color: #04344a;
+      border-color: #83cb81;
+    }
+    .hint {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 12px;
+      color: rgba(252, 253, 253, 0.7);
+      pointer-events: none;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="gl-canvas"></canvas>
+  <div class="hint">Drag to spin in 3D · Double-click to align front</div>
+  <div class="bar">
+    <button id="btn-play" type="button">Pause</button>
+    <button id="mode-logo" type="button" class="active">Logo DNA</button>
+    <button id="mode-classic" type="button">Smooth DNA</button>
+    <button id="btn-rungs" type="button">Rungs: On</button>
+    <button id="btn-save" type="button">Save PNG</button>
+  </div>
+
+  <script>
+    (() => {
+      const COLORS = {
+        green: [0x83 / 255, 0xcb / 255, 0x81 / 255],
+        white: [0xfc / 255, 0xfd / 255, 0xfd / 255],
+      };
+      const state = {
+        playing: true, mode: 'logo', showRungs: true, speed: 0.75,
+        yaw: 0.0, pitch: 0.06, velYaw: 0, velPitch: 0,
+        dragging: false, lastX: 0, lastY: 0, alignTarget: null,
+      };
+      const canvas = document.getElementById('gl-canvas');
+      const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+      const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+      const scale = (a, s) => [a[0] * s, a[1] * s, a[2] * s];
+      const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+      const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+      const len = (a) => Math.hypot(a[0], a[1], a[2]);
+      const norm = (a) => { const l = len(a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
+
+      const Y_SCALE = 2.24, HELIX_R = 0.63, TUBE_R_GREEN = 0.168, TUBE_R_WHITE = 0.164, RUNG_R = 0.068;
+      const shapedTrig = (val, p) => Math.sign(val) * Math.pow(Math.abs(val), p);
+      function strandPoint(u, phaseOffset, power) {
+        const phi = 2.0 * Math.PI * u + phaseOffset;
+        return [HELIX_R * shapedTrig(Math.cos(phi), power), Y_SCALE * u, -HELIX_R * shapedTrig(Math.sin(phi), power)];
+      }
+      function sampleStrand(uStart, uEnd, steps, phaseOffset, power) {
+        const pts = [];
+        for (let i = 0; i <= steps; i++) pts.push(strandPoint(uStart + (uEnd - uStart) * (i / steps), phaseOffset, power));
+        return pts;
+      }
+      function buildTubeSegment(points, radius, color, radialSegs, capRings, outPos, outNorm, outCol, outIdx) {
+        if (points.length < 2) return;
+        const nPts = points.length, tangents = new Array(nPts), normals = new Array(nPts), binormals = new Array(nPts);
+        for (let i = 0; i < nPts; i++) tangents[i] = norm(sub(points[Math.min(nPts - 1, i + 1)], points[Math.max(0, i - 1)]));
+        const ref = Math.abs(tangents[0][1]) < 0.9 ? [0, 1, 0] : [1, 0, 0];
+        normals[0] = norm(cross(ref, tangents[0]));
+        binormals[0] = norm(cross(tangents[0], normals[0]));
+        for (let i = 1; i < nPts; i++) {
+          const tPrev = tangents[i - 1], tCurr = tangents[i], axis = cross(tPrev, tCurr), axisLen = len(axis);
+          if (axisLen < 1e-6) normals[i] = normals[i - 1];
+          else {
+            const k = scale(axis, 1 / axisLen), cosA = Math.max(-1, Math.min(1, dot(tPrev, tCurr))), sinA = Math.sin(Math.acos(cosA)), v = normals[i - 1];
+            normals[i] = norm(add(add(scale(v, cosA), scale(cross(k, v), sinA)), scale(k, dot(k, v) * (1 - cosA))));
+          }
+          normals[i] = norm(sub(normals[i], scale(tangents[i], dot(normals[i], tangents[i]))));
+          binormals[i] = norm(cross(tangents[i], normals[i]));
+        }
+        const rings = [];
+        const pushCap = (center, t, n, b, a0, a1, startC) => {
+          for (let c = startC; c <= capRings; c++) {
+            const alpha = a0 + (c / capRings) * (a1 - a0), sinA = Math.sin(alpha), cosA = Math.cos(alpha), ring = [];
+            for (let j = 0; j <= radialSegs; j++) {
+              const th = (j / radialSegs) * Math.PI * 2;
+              const radial = add(scale(n, Math.cos(th)), scale(b, Math.sin(th)));
+              const normal = norm(add(scale(t, -cosA), scale(radial, sinA)));
+              ring.push({ pos: add(center, scale(normal, radius)), normal });
+            }
+            rings.push(ring);
+          }
+        };
+        pushCap(points[0], tangents[0], normals[0], binormals[0], 0, Math.PI * 0.5, 0);
+        rings.pop();
+        for (let i = 0; i < nPts; i++) {
+          const ci = points[i], ni = normals[i], bi = binormals[i], ring = [];
+          for (let j = 0; j <= radialSegs; j++) {
+            const th = (j / radialSegs) * Math.PI * 2;
+            const normal = norm(add(scale(ni, Math.cos(th)), scale(bi, Math.sin(th))));
+            ring.push({ pos: add(ci, scale(normal, radius)), normal });
+          }
+          rings.push(ring);
+        }
+        pushCap(points[nPts - 1], tangents[nPts - 1], normals[nPts - 1], binormals[nPts - 1], Math.PI * 0.5, Math.PI, 1);
+        const baseVertex = outPos.length / 3, stride = radialSegs + 1;
+        for (const ring of rings) for (const v of ring) {
+          outPos.push(v.pos[0], v.pos[1], v.pos[2]);
+          outNorm.push(v.normal[0], v.normal[1], v.normal[2]);
+          outCol.push(color[0], color[1], color[2]);
+        }
+        for (let r = 0; r < rings.length - 1; r++) {
+          const row0 = baseVertex + r * stride, row1 = baseVertex + (r + 1) * stride;
+          for (let j = 0; j < radialSegs; j++) {
+            outIdx.push(row0 + j, row0 + j + 1, row1 + j, row0 + j + 1, row1 + j + 1, row1 + j);
+          }
+        }
+      }
+      function buildDnaMesh(mode, showRungs) {
+        const pos = [], nrm = [], col = [], idx = [], isLogo = mode === 'logo', power = isLogo ? 1.32 : 1.0;
+        buildTubeSegment(sampleStrand(-0.91, 0.91, 150, 0.0, power), TUBE_R_GREEN, COLORS.green, 22, 6, pos, nrm, col, idx);
+        if (isLogo) {
+          for (const [a, b] of [[-0.98, -0.84], [-0.66, -0.34], [-0.16, 0.16], [0.34, 0.66], [0.84, 0.98]]) {
+            buildTubeSegment(sampleStrand(a, b, Math.max(18, Math.round((b - a) * 110)), Math.PI, power), TUBE_R_WHITE, COLORS.white, 22, 6, pos, nrm, col, idx);
+          }
+        } else {
+          buildTubeSegment(sampleStrand(-0.96, 0.96, 150, Math.PI, power), TUBE_R_WHITE, COLORS.white, 22, 6, pos, nrm, col, idx);
+        }
+        if (showRungs) {
+          const rungUs = isLogo
+            ? [-0.89, -0.59, -0.50, -0.41, -0.095, 0.0, 0.095, 0.41, 0.50, 0.59, 0.89]
+            : [-0.88, -0.75, -0.625, -0.50, -0.375, -0.25, -0.125, 0.0, 0.125, 0.25, 0.375, 0.50, 0.625, 0.75, 0.88];
+          for (const u of rungUs) {
+            const pG = strandPoint(u, 0.0, power), pW = strandPoint(u, Math.PI, power), dir = sub(pW, pG), d = len(dir);
+            if (d < 0.35) continue;
+            const uDir = scale(dir, 1 / d), mid = scale(add(pG, pW), 0.5);
+            const gStart = add(pG, scale(uDir, 0.06)), gEnd = sub(mid, scale(uDir, 0.036));
+            const wStart = add(mid, scale(uDir, 0.036)), wEnd = sub(pW, scale(uDir, 0.06));
+            if (len(sub(gEnd, gStart)) > 0.05) buildTubeSegment([gStart, gEnd], RUNG_R, COLORS.green, 14, 4, pos, nrm, col, idx);
+            if (len(sub(wEnd, wStart)) > 0.05) buildTubeSegment([wStart, wEnd], RUNG_R, COLORS.white, 14, 4, pos, nrm, col, idx);
+          }
+        }
+        return { positions: new Float32Array(pos), normals: new Float32Array(nrm), colors: new Float32Array(col), indices: new Uint32Array(idx) };
+      }
+
+      const gl = canvas.getContext('webgl', { antialias: true, alpha: true, preserveDrawingBuffer: true });
+      const extUint = gl && gl.getExtension('OES_element_index_uint');
+      const vs = gl.createShader(gl.VERTEX_SHADER);
+      gl.shaderSource(vs, `attribute vec3 aPos,aNorm,aCol;uniform mat4 uProj,uMV;varying vec3 vNorm,vViewPos,vCol;void main(){vec4 vp=uMV*vec4(aPos,1.0);vViewPos=vp.xyz;vNorm=normalize(mat3(uMV)*aNorm);vCol=aCol;gl_Position=uProj*vp;}`);
+      gl.compileShader(vs);
+      const fs = gl.createShader(gl.FRAGMENT_SHADER);
+      gl.shaderSource(fs, `precision highp float;varying vec3 vNorm,vViewPos,vCol;void main(){vec3 N=normalize(vNorm),V=normalize(-vViewPos);vec3 L1=normalize(vec3(-0.42,0.62,0.85)),L2=normalize(vec3(0.75,-0.30,0.40)),L3=normalize(vec3(0.15,0.45,-0.88));float wrap1=clamp((dot(N,L1)+0.35)/1.35,0.0,1.0),diff2=max(dot(N,L2),0.0);float spec1=pow(max(dot(N,normalize(L1+V)),0.0),42.0),rim=pow(1.0-max(dot(N,V),0.0),2.8)*(0.45+0.55*max(dot(N,L3),0.0));vec3 lit=vCol*(0.34+0.68*wrap1)+vCol*vec3(0.08,0.42,0.56)*(0.32*diff2)+vec3(0.20*spec1)+mix(vCol,vec3(0.82,0.97,0.98),0.55)*(0.28*rim);lit=mix(lit,vec3(0.024,0.282,0.396),clamp((-vViewPos.z-6.8)/3.4,0.0,0.30));gl_FragColor=vec4(lit,1.0);}`);
+      gl.compileShader(fs);
+      const prog = gl.createProgram();
+      gl.attachShader(prog, vs); gl.attachShader(prog, fs); gl.linkProgram(prog); gl.useProgram(prog);
+      gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE);
+
+      const bPos = gl.createBuffer(), bNrm = gl.createBuffer(), bCol = gl.createBuffer(), bIdx = gl.createBuffer();
+      const locPos = gl.getAttribLocation(prog, 'aPos'), locNrm = gl.getAttribLocation(prog, 'aNorm'), locCol = gl.getAttribLocation(prog, 'aCol');
+      const uProj = gl.getUniformLocation(prog, 'uProj'), uMV = gl.getUniformLocation(prog, 'uMV');
+      let idxCount = 0;
+
+      function upload() {
+        const m = buildDnaMesh(state.mode, state.showRungs);
+        gl.bindBuffer(gl.ARRAY_BUFFER, bPos); gl.bufferData(gl.ARRAY_BUFFER, m.positions, gl.STATIC_DRAW); gl.enableVertexAttribArray(locPos); gl.vertexAttribPointer(locPos, 3, gl.FLOAT, false, 0, 0);
+        gl.bindBuffer(gl.ARRAY_BUFFER, bNrm); gl.bufferData(gl.ARRAY_BUFFER, m.normals, gl.STATIC_DRAW); gl.enableVertexAttribArray(locNrm); gl.vertexAttribPointer(locNrm, 3, gl.FLOAT, false, 0, 0);
+        gl.bindBuffer(gl.ARRAY_BUFFER, bCol); gl.bufferData(gl.ARRAY_BUFFER, m.colors, gl.STATIC_DRAW); gl.enableVertexAttribArray(locCol); gl.vertexAttribPointer(locCol, 3, gl.FLOAT, false, 0, 0);
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, bIdx);
+        const arr = extUint ? m.indices : new Uint16Array(m.indices);
+        gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, arr, gl.STATIC_DRAW);
+        idxCount = arr.length;
+      }
+
+      function resize() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.max(1, Math.round(window.innerWidth * dpr));
+        canvas.height = Math.max(1, Math.round(window.innerHeight * dpr));
+        gl.viewport(0, 0, canvas.width, canvas.height);
+      }
+
+      function render() {
+        gl.clearColor(0, 0, 0, 0);
+        gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+        const aspect = canvas.width / Math.max(1, canvas.height);
+        const f = 1 / Math.tan(33 * Math.PI / 360), nf = 1 / (0.5 - 40);
+        gl.uniformMatrix4fv(uProj, false, new Float32Array([f / aspect, 0, 0, 0, 0, f, 0, 0, 0, 0, 40.5 * nf, -1, 0, 0, 40 * nf, 0]));
+        const cy = Math.cos(state.yaw), sy = Math.sin(state.yaw), cx = Math.cos(state.pitch), sx = Math.sin(state.pitch);
+        gl.uniformMatrix4fv(uMV, false, new Float32Array([cy, sx * sy, cx * sy, 0, 0, cx, -sx, 0, -sy, sx * cy, cx * cy, 0, 0, 0, -8.8, 1]));
+        gl.drawElements(gl.TRIANGLES, idxCount, extUint ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT, 0);
+      }
+
+      let last = performance.now();
+      function tick(now) {
+        const dt = Math.min(0.05, (now - last) / 1000); last = now;
+        if (state.alignTarget) {
+          state.yaw += (state.alignTarget.yaw - state.yaw) * Math.min(1, dt * 10);
+          state.pitch += (state.alignTarget.pitch - state.pitch) * Math.min(1, dt * 10);
+          if (Math.abs(state.alignTarget.yaw - state.yaw) < 0.002 && Math.abs(state.alignTarget.pitch - state.pitch) < 0.002) state.alignTarget = null;
+        } else if (!state.dragging) {
+          if (state.playing) state.yaw += state.speed * dt;
+          state.yaw += state.velYaw;
+          state.pitch = Math.max(-0.95, Math.min(0.95, state.pitch + state.velPitch));
+          state.velYaw *= 0.92; state.velPitch *= 0.92;
+        }
+        render();
+        requestAnimationFrame(tick);
+      }
+
+      canvas.addEventListener('pointerdown', (e) => { state.dragging = true; state.alignTarget = null; state.lastX = e.clientX; state.lastY = e.clientY; state.velYaw = state.velPitch = 0; canvas.setPointerCapture(e.pointerId); });
+      canvas.addEventListener('pointermove', (e) => {
+        if (!state.dragging) return;
+        const dY = (e.clientX - state.lastX) * 0.011, dP = (e.clientY - state.lastY) * 0.009;
+        state.lastX = e.clientX; state.lastY = e.clientY;
+        state.yaw += dY; state.pitch = Math.max(-0.95, Math.min(0.95, state.pitch + dP));
+        state.velYaw = dY * 0.45; state.velPitch = dP * 0.45;
+      });
+      canvas.addEventListener('pointerup', () => state.dragging = false);
+      canvas.addEventListener('pointercancel', () => state.dragging = false);
+      canvas.addEventListener('dblclick', () => { state.alignTarget = { yaw: Math.round(state.yaw / (Math.PI * 2)) * Math.PI * 2, pitch: 0 }; });
+
+      const btnPlay = document.getElementById('btn-play');
+      const modeLogo = document.getElementById('mode-logo');
+      const modeClassic = document.getElementById('mode-classic');
+      const btnRungs = document.getElementById('btn-rungs');
+      btnPlay.onclick = () => { state.playing = !state.playing; btnPlay.textContent = state.playing ? 'Pause' : 'Play'; };
+      modeLogo.onclick = () => { state.mode = 'logo'; modeLogo.classList.add('active'); modeClassic.classList.remove('active'); upload(); };
+      modeClassic.onclick = () => { state.mode = 'classic'; modeClassic.classList.add('active'); modeLogo.classList.remove('active'); upload(); };
+      btnRungs.onclick = () => { state.showRungs = !state.showRungs; btnRungs.textContent = `Rungs: ${state.showRungs ? 'On' : 'Off'}`; upload(); };
+      document.getElementById('btn-save').onclick = () => {
+        render();
+        const out = document.createElement('canvas'); out.width = canvas.width; out.height = canvas.height;
+        const octx = out.getContext('2d');
+        const g = octx.createRadialGradient(out.width * 0.5, out.height * 0.48, out.height * 0.05, out.width * 0.5, out.height * 0.48, out.height * 0.65);
+        g.addColorStop(0, '#09587a'); g.addColorStop(0.56, '#064865'); g.addColorStop(1, '#04344a');
+        octx.fillStyle = g; octx.fillRect(0, 0, out.width, out.height); octx.drawImage(canvas, 0, 0);
+        const a = document.createElement('a'); a.download = 'dna-logo-3d.png'; a.href = out.toDataURL('image/png'); a.click();
+      };
+
+      resize(); upload();
+      window.addEventListener('resize', resize);
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>

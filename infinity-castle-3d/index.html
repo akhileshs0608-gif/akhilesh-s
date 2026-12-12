@@ -1,0 +1,769 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>無限城 — INFINITY CASTLE | 3D Spatial Architecture Experience</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Noto+Serif+JP:wght@300;400;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./src/styles.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "./vendor/three/three.module.min.js",
+          "three/addons/": "./vendor/three/addons/"
+        }
+      }
+    </script>
+  </head>
+  <body data-page="home">
+    <!-- Full-Viewport Interactive 3D Infinity Castle Canvas -->
+    <canvas id="castle-canvas" aria-label="Interactive 3D Infinity Castle"></canvas>
+
+    <!-- Atmospheric Cinematic Vignette -->
+    <div class="cinematic-vignette" aria-hidden="true"></div>
+
+    <!-- =================================================================
+         OPENING REAL INFINITY CASTLE SHOJI DOORS PRELOADER
+         ================================================================= -->
+    <div id="shoji-preloader" class="shoji-preloader" aria-label="Infinity Castle Entrance">
+      <div class="ic-track-top" aria-hidden="true"></div>
+      <div class="ic-track-bottom" aria-hidden="true"></div>
+
+      <!-- Left Real Wooden Shoji Door (Nakime) -->
+      <div class="shoji-door shoji-door-left real-ic-door">
+        <div class="ic-door-kumiko">
+          <div class="ic-door-portrait-frame left-frame">
+            <img src="./assets/characters/nakime.webp" alt="Nakime — Upper Moon Four" class="ic-door-char-img" />
+            <div class="ic-door-char-caption">
+              <span class="cap-name">Nakime</span>
+              <span class="cap-role">Upper Moon Four · Biwa Mistress</span>
+            </div>
+          </div>
+        </div>
+        <div class="ic-door-hikite hikite-right" aria-hidden="true"></div>
+        <div class="ic-door-koshita" aria-hidden="true"></div>
+      </div>
+
+      <!-- Right Real Wooden Shoji Door (Tanjiro Kamado) -->
+      <div class="shoji-door shoji-door-right real-ic-door">
+        <div class="ic-door-kumiko">
+          <div class="ic-door-portrait-frame right-frame">
+            <img src="./assets/characters/tanjiro.webp" alt="Tanjiro Kamado" class="ic-door-char-img" />
+            <div class="ic-door-char-caption">
+              <span class="cap-name">Tanjiro Kamado</span>
+              <span class="cap-role">Demon Slayer · Sun Breathing</span>
+            </div>
+          </div>
+        </div>
+        <div class="ic-door-hikite hikite-left" aria-hidden="true"></div>
+        <div class="ic-door-koshita" aria-hidden="true"></div>
+      </div>
+
+      <div class="preloader-crest" id="preloader-crest">
+        <span class="crest-kanji">無限城</span>
+        <span class="crest-latin">MUGEN-JŌ</span>
+        <span class="crest-sub" id="crest-status">SUMMONING NAKIME'S BIWA...</span>
+        <button class="crest-enter-btn" id="btn-nakime-enter">
+          <span class="crest-biwa-glyph">琵琶</span>
+          <span>Click to Open the Castle</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- =================================================================
+         REAL INFINITY CASTLE SLIDING DOOR PAGE TRANSITION OVERLAY
+         (Slams shut with real searched character images whenever clicking
+          Home, About Us, Contact, or any Character Portal!)
+         ================================================================= -->
+    <div id="castle-door-transition" class="castle-door-transition" aria-hidden="true">
+      <div class="ic-track-top"></div>
+      <div class="ic-track-bottom"></div>
+
+      <!-- Left Sliding Real Infinity Castle Wooden Shoji Door -->
+      <div class="ic-trans-door ic-trans-left real-ic-door">
+        <div class="ic-door-kumiko">
+          <div class="ic-door-portrait-frame left-frame">
+            <img id="door-img-left" src="./assets/characters/tanjiro.webp" alt="Character Left" class="ic-door-char-img" />
+            <div class="ic-door-char-caption">
+              <span class="cap-name" id="door-name-left">Tanjiro Kamado</span>
+              <span class="cap-role" id="door-role-left">Demon Slayer</span>
+            </div>
+          </div>
+        </div>
+        <div class="ic-door-hikite hikite-right"></div>
+        <div class="ic-door-koshita"></div>
+      </div>
+
+      <!-- Right Sliding Real Infinity Castle Wooden Shoji Door -->
+      <div class="ic-trans-door ic-trans-right real-ic-door">
+        <div class="ic-door-kumiko">
+          <div class="ic-door-portrait-frame right-frame">
+            <img id="door-img-right" src="./assets/characters/giyu.webp" alt="Character Right" class="ic-door-char-img" />
+            <div class="ic-door-char-caption">
+              <span class="cap-name" id="door-name-right">Giyu Tomioka</span>
+              <span class="cap-role" id="door-role-right">Water Hashira</span>
+            </div>
+          </div>
+        </div>
+        <div class="ic-door-hikite hikite-left"></div>
+        <div class="ic-door-koshita"></div>
+      </div>
+
+      <!-- Center Wooden Door Seal Plaque -->
+      <div class="ic-door-plaque">
+        <span class="plaque-kanji" id="door-plaque-kanji">序・無限城</span>
+        <span class="plaque-title" id="door-plaque-title">HOME · INFINITY CASTLE</span>
+        <span class="plaque-sub" id="door-plaque-sub">Nakime’s Biwa Shifts the Realm</span>
+      </div>
+    </div>
+
+    <!-- =================================================================
+         MAIN SPATIAL UI/UX LAYER
+         ================================================================= -->
+    <div id="ui-layer" class="ui-layer">
+      <!-- Top Luxury Navigation Bar (Separate Home, About Us, Contact Pages!) -->
+      <header class="top-nav">
+        <button class="brand-mark" id="brand-home" title="Open Home Door">
+          <span class="brand-seal">無</span>
+          <div class="brand-text">
+            <span class="brand-title">MUGEN-JŌ</span>
+            <span class="brand-jp">無限城・空間建築</span>
+          </div>
+        </button>
+
+        <!-- Primary Separate Pages Navigation Bar -->
+        <nav class="primary-page-nav" aria-label="Main Website Navigation">
+          <button class="page-nav-link active" data-page-target="home">
+            <span class="page-nav-jp">序</span>
+            <span>Home</span>
+          </button>
+          <button class="page-nav-link" data-page-target="about">
+            <span class="page-nav-jp">壱</span>
+            <span>About Us</span>
+          </button>
+          <button class="page-nav-link" data-page-target="contact">
+            <span class="page-nav-jp">弐</span>
+            <span>Contact</span>
+          </button>
+        </nav>
+
+        <div class="nav-actions">
+          <button class="icon-pill" id="btn-audio" title="Toggle Biwa & Castle Ambience">
+            <span class="pill-dot" id="audio-dot"></span>
+            <span id="audio-label">Sound Off</span>
+          </button>
+          <button class="icon-pill" id="btn-zen" title="Toggle Zen Mode (Hide UI)">
+            <span>Zen View</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- ===============================================================
+           PAGE 1: HOME (3D Infinity Castle + 5 Spatial Chapters + Showdown)
+           =============================================================== -->
+      <div id="page-home" class="site-page active" data-site-page="home">
+        <!-- Secondary 3D Chapter Sub-Bar (Visible on Home Page) -->
+        <nav class="chapter-subnav" aria-label="3D Castle Chapters">
+          <button class="nav-link active" data-chapter="0">
+            <span class="nav-num">I</span>
+            <span>Threshold</span>
+          </button>
+          <button class="nav-link" data-chapter="1">
+            <span class="nav-num">II</span>
+            <span>Inverted Stairs</span>
+          </button>
+          <button class="nav-link" data-chapter="2">
+            <span class="nav-num">III</span>
+            <span>Shoji Halls</span>
+          </button>
+          <button class="nav-link" data-chapter="3">
+            <span class="nav-num">IV</span>
+            <span>Showdown &amp; Biwa</span>
+          </button>
+          <button class="nav-link" data-chapter="4">
+            <span class="nav-num">V</span>
+            <span>Free Explore</span>
+          </button>
+        </nav>
+
+        <!-- Right Vertical Japanese Chapter Spine -->
+        <aside class="vertical-spine" aria-label="Chapter Progress">
+          <div class="spine-track">
+            <div class="spine-fill" id="spine-fill"></div>
+          </div>
+          <button class="spine-node active" data-chapter="0" title="I. The Threshold">
+            <span class="spine-diamond"></span>
+            <span class="spine-kanji">序</span>
+          </button>
+          <button class="spine-node" data-chapter="1" title="II. Inverted Stairs">
+            <span class="spine-diamond"></span>
+            <span class="spine-kanji">壱</span>
+          </button>
+          <button class="spine-node" data-chapter="2" title="III. Shoji Halls">
+            <span class="spine-diamond"></span>
+            <span class="spine-kanji">弐</span>
+          </button>
+          <button class="spine-node" data-chapter="3" title="IV. Showdown &amp; Biwa">
+            <span class="spine-diamond"></span>
+            <span class="spine-kanji">参</span>
+          </button>
+          <button class="spine-node" data-chapter="4" title="V. Free Explore">
+            <span class="spine-diamond"></span>
+            <span class="spine-kanji">肆</span>
+          </button>
+        </aside>
+
+        <!-- Spatial Chapter Content Panels -->
+        <main class="chapter-stage">
+          <!-- Chapter 0: Hero Threshold -->
+          <section class="chapter-panel active" data-panel="0">
+            <div class="hero-layout">
+              <div class="hero-kicker">
+                <span class="kicker-line"></span>
+                <span>NON-EUCLIDEAN TIMBER LABYRINTH · REAL-TIME 3D</span>
+              </div>
+              <h1 class="hero-title">
+                INFINITY<br />
+                <span class="hero-title-gold">CASTLE</span>
+              </h1>
+              <p class="hero-desc">
+                Step inside an endless, gravity-defying Japanese fortress of glowing washi shoji chambers,
+                upside-down pagodas, and shifting timber staircases — rearranged in real time by a single strum of Nakime's Biwa.
+              </p>
+              <div class="hero-cta-row">
+                <button class="btn-primary-gold" id="btn-enter">
+                  <span>Enter the Showdown</span>
+                  <span class="btn-arrow">→</span>
+                </button>
+                <button class="btn-secondary-glass" id="btn-hero-biwa">
+                  <span class="jp-glyph">琵琶</span>
+                  <span>Strum the Biwa</span>
+                </button>
+                <button class="btn-secondary-glass" data-page-target="about">
+                  <span>About Us</span>
+                </button>
+              </div>
+              <div class="hero-scroll-hint">
+                <span class="scroll-mouse"></span>
+                <span>Scroll or use Arrow Keys · Click Home / About Us / Contact to open Real Shoji Doors</span>
+              </div>
+            </div>
+            <div class="hero-vertical-seal" aria-hidden="true">無限城</div>
+          </section>
+
+          <!-- Chapter 1: Inverted Corridors -->
+          <section class="chapter-panel" data-panel="1">
+            <article class="glass-card">
+              <div class="card-header-tag">
+                <span class="jp-badge">壱ノ間</span>
+                <span>ARCHITECTURAL PARADOX</span>
+              </div>
+              <h2 class="card-title">Inverted Corridors &amp; Six-Axis Stairs</h2>
+              <p class="card-body">
+                Here, up and down are illusions carved from aged hinoki timber. Upside-down pagodas descend from
+                the lantern-lit ceiling while vertical tatami chambers cling effortlessly to the abyssal chasm walls.
+              </p>
+              <div class="metric-grid">
+                <div class="metric-box">
+                  <span class="metric-val">6-Axis</span>
+                  <span class="metric-lbl">Gravity Vectors</span>
+                </div>
+                <div class="metric-box">
+                  <span class="metric-val">360°</span>
+                  <span class="metric-lbl">Chasm Sightlines</span>
+                </div>
+                <div class="metric-box">
+                  <span class="metric-val" id="card-chamber-count">120+</span>
+                  <span class="metric-lbl">Shoji Chambers</span>
+                </div>
+              </div>
+              <div class="card-actions">
+                <button class="btn-primary-gold" id="btn-gravity-flip">
+                  <span class="jp-glyph">天地</span>
+                  <span id="gravity-btn-label">Invert Gravity (180°)</span>
+                </button>
+                <button class="btn-secondary-glass" data-goto="2">Next Hall →</button>
+              </div>
+            </article>
+          </section>
+
+          <!-- Chapter 2: Shoji Chambers -->
+          <section class="chapter-panel" data-panel="2">
+            <article class="glass-card">
+              <div class="card-header-tag">
+                <span class="jp-badge">弐ノ間</span>
+                <span>CRAFT &amp; LUMINESCENCE</span>
+              </div>
+              <h2 class="card-title">Backlit Washi Shoji &amp; Lantern Garlands</h2>
+              <p class="card-body">
+                Every cedar kumiko screen, woven igusa tatami mat, and curved kawara roof tile is procedurally textured
+                and illuminated by flickering chōchin paper lanterns swaying over a bottomless amber mist.
+              </p>
+              <div class="interactive-tip">
+                <span class="tip-glow"></span>
+                <span>Tip: Click directly on any glowing Shoji Pavilion in 3D space to trigger a localized Biwa shift.</span>
+              </div>
+              <div class="card-actions">
+                <button class="btn-primary-gold" id="btn-slide-shoji">
+                  <span class="jp-glyph">障子</span>
+                  <span>Shift Shoji Doors</span>
+                </button>
+                <button class="btn-secondary-glass" data-goto="3">Showdown &amp; Biwa →</button>
+              </div>
+            </article>
+          </section>
+
+          <!-- Chapter 3: Final Showdown & Biwa Sanctuary -->
+          <section class="chapter-panel" data-panel="3">
+            <article class="glass-card showdown-card">
+              <div class="card-header-row">
+                <div class="card-header-tag">
+                  <span class="jp-badge">参ノ間</span>
+                  <span>INFINITY CASTLE FINAL SHOWDOWN</span>
+                </div>
+                <div class="subtab-pills" role="tablist">
+                  <button class="subtab-btn active" data-subtab="roster">Fighters (10)</button>
+                  <button class="subtab-btn" data-subtab="formations">Castle Shift</button>
+                </div>
+              </div>
+
+              <h2 class="card-title" id="showdown-title">Hashiras &amp; Tanjiro vs Upper Moons</h2>
+              <p class="card-body compact" id="showdown-subtitle">
+                Click any fighter below — or directly in 3D space — to zoom in on their Breathing Style or Blood Demon Art.
+              </p>
+
+              <!-- Subtab 1: Interactive 10-Character Showdown Roster -->
+              <div class="subtab-pane active" data-pane="roster">
+                <div class="roster-section-label slayers-label">DEMON SLAYERS &amp; HASHIRAS</div>
+                <div class="roster-grid" id="roster-slayers"></div>
+
+                <div class="roster-section-label demons-label">UPPER MOON DEMONS (上弦の鬼)</div>
+                <div class="roster-grid" id="roster-demons"></div>
+
+                <div class="card-actions" style="margin-top: 12px;">
+                  <button class="btn-primary-gold" id="btn-all-fighters">
+                    <span class="jp-glyph">全員</span>
+                    <span>All Fighters Wide View</span>
+                  </button>
+                  <button class="btn-secondary-glass" data-goto="4">Free 3D Explore →</button>
+                </div>
+              </div>
+
+              <!-- Subtab 2: Castle Formation Matrix -->
+              <div class="subtab-pane" data-pane="formations">
+                <div class="formation-grid" role="group" aria-label="Castle Formations">
+                  <button class="formation-btn active" data-formation="labyrinth">
+                    <span class="f-jp">迷宮</span>
+                    <span class="f-name">Labyrinth</span>
+                    <span class="f-sub">Balanced Escher Grid</span>
+                  </button>
+                  <button class="formation-btn" data-formation="vortex">
+                    <span class="f-jp">深淵渦</span>
+                    <span class="f-name">Abyssal Vortex</span>
+                    <span class="f-sub">Spiraling Chasm</span>
+                  </button>
+                  <button class="formation-btn" data-formation="inverted">
+                    <span class="f-jp">逆転城</span>
+                    <span class="f-name">Inverted Citadel</span>
+                    <span class="f-sub">Gravity Upheaval</span>
+                  </button>
+                  <button class="formation-btn" data-formation="sanctuary">
+                    <span class="f-jp">開帳</span>
+                    <span class="f-name">Grand Reveal</span>
+                    <span class="f-sub">Wide Cathedral View</span>
+                  </button>
+                </div>
+                <div class="card-actions">
+                  <button class="btn-primary-gold" data-goto="4">Enter Free 3D Explore →</button>
+                </div>
+              </div>
+            </article>
+          </section>
+
+          <!-- Chapter 4: Free 3D Explore & Atmosphere Studio -->
+          <section class="chapter-panel" data-panel="4">
+            <article class="glass-card studio-card">
+              <div class="card-header-tag">
+                <span class="jp-badge">肆ノ間</span>
+                <span>FREE 3D FLIGHT &amp; LIGHTING LAB</span>
+              </div>
+              <h2 class="card-title">Explore the Endless Fortress</h2>
+              <p class="card-body compact">
+                <strong>Drag</strong> to orbit 360° · <strong>Scroll</strong> to zoom · <strong>W A S D / Q E</strong> to fly freely through corridors.
+              </p>
+
+              <div class="studio-controls">
+                <div class="control-row">
+                  <div class="control-label">
+                    <span>Lantern Bloom Halation</span>
+                    <span id="val-bloom">0.68</span>
+                  </div>
+                  <input type="range" id="slider-bloom" min="0.1" max="1.6" step="0.02" value="0.68" />
+                </div>
+
+                <div class="control-row">
+                  <div class="control-label">
+                    <span>Abyssal Mist Density</span>
+                    <span id="val-fog">0.0115</span>
+                  </div>
+                  <input type="range" id="slider-fog" min="0.004" max="0.024" step="0.0005" value="0.0115" />
+                </div>
+              </div>
+
+              <div class="card-actions">
+                <button class="btn-primary-gold" id="btn-studio-shift">
+                  <span class="jp-glyph">琵琶</span>
+                  <span>Rearrange Castle</span>
+                </button>
+                <button class="btn-secondary-glass" id="btn-reset-view">Reset Vantage</button>
+              </div>
+            </article>
+          </section>
+        </main>
+
+        <!-- Bottom Luxury Command Dock (Home) -->
+        <footer class="bottom-dock">
+          <div class="telemetry-strip">
+            <div class="tele-item">
+              <span class="tele-k">ELEV</span>
+              <span class="tele-v" id="tele-elev">+24m</span>
+            </div>
+            <div class="tele-divider"></div>
+            <div class="tele-item">
+              <span class="tele-k">GRAVITY</span>
+              <span class="tele-v" id="tele-grav">+1.0G</span>
+            </div>
+            <div class="tele-divider"></div>
+            <div class="tele-item">
+              <span class="tele-k">SHIFTS</span>
+              <span class="tele-v" id="tele-shifts">00</span>
+            </div>
+          </div>
+
+          <!-- Central Iconic Biwa Resonance Medallion -->
+          <button class="biwa-trigger" id="btn-biwa-main" title="Strum the Biwa (Space) — Shift the Infinity Castle">
+            <span class="biwa-ring-outer"></span>
+            <span class="biwa-core">
+              <span class="biwa-kanji">琵琶</span>
+              <span class="biwa-sub">SHIFT · SPACE</span>
+            </span>
+          </button>
+
+          <div class="dock-right">
+            <div class="mood-pills" role="group" aria-label="Atmosphere Presets">
+              <button class="mood-pill active" data-mood="amber" title="Amber Lantern">
+                <span class="mood-swatch swatch-amber"></span>
+                <span>Amber</span>
+              </button>
+              <button class="mood-pill" data-mood="crimson" title="Crimson Eclipse">
+                <span class="mood-swatch swatch-crimson"></span>
+                <span>Crimson</span>
+              </button>
+              <button class="mood-pill" data-mood="twilight" title="Midnight Ink">
+                <span class="mood-swatch swatch-twilight"></span>
+                <span>Ink</span>
+              </button>
+            </div>
+
+            <button class="explore-toggle" id="btn-free-toggle" title="Toggle Free 3D Orbit & WASD Flight">
+              <span class="explore-dot"></span>
+              <span id="explore-label">3D Free-Look</span>
+            </button>
+          </div>
+        </footer>
+      </div>
+
+      <!-- ===============================================================
+           PAGE 2: ABOUT US (Dedicated Shoji Sanctuary Page with Real Anime Portraits)
+           =============================================================== -->
+      <section id="page-about" class="site-page page-scroll-shell" data-site-page="about" aria-label="About Us">
+        <div class="page-container">
+          <!-- About Hero Banner with Real Infinity Castle Visual -->
+          <div class="shoji-page-hero">
+            <div class="page-hero-copy">
+              <div class="card-header-tag">
+                <span class="jp-badge">壱・私たちについて</span>
+                <span>ABOUT MUGEN-JŌ STUDIO</span>
+              </div>
+              <h1 class="page-h1">The Architecture of <span class="hero-title-gold">Infinite Space</span></h1>
+              <p class="page-lead">
+                Inspired by the iconic <strong>Infinity Castle (無限城)</strong> from <em>Demon Slayer: Kimetsu no Yaiba</em>,
+                Mugen-jō blends traditional Edo/Taisho wooden craftsmanship with real-time WebGL spatial design.
+                Every sliding shoji screen, hanging pagoda, lantern garland, and Biwa acoustic pulse is engineered
+                to immerse visitors inside a living, shifting fortress.
+              </p>
+              <div class="card-actions">
+                <button class="btn-primary-gold" data-page-target="home">
+                  <span class="jp-glyph">序</span>
+                  <span>Return to 3D Castle</span>
+                </button>
+                <button class="btn-secondary-glass" data-page-target="contact">
+                  <span>Contact Sanctuary →</span>
+                </button>
+              </div>
+            </div>
+            <div class="page-hero-visual hd-video-frame" id="hero-hd-player">
+              <div class="hd-poster-stage" id="hero-hd-poster">
+                <img
+                  src="https://i.ytimg.com/vi/wyiZWYMilgk/maxresdefault.jpg"
+                  alt="Demon Slayer: Infinity Castle Official HD Trailer"
+                  class="castle-scene-img"
+                />
+                <div class="hd-play-overlay">
+                  <button class="hd-play-btn" id="btn-play-hero-hd" title="Play Official 1080p HD Infinity Castle Trailer">
+                    <span class="play-triangle">▶</span>
+                  </button>
+                  <span class="hd-badge-pill">1080P HD · OFFICIAL CRUNCHYROLL TRAILER</span>
+                </div>
+              </div>
+              <div class="visual-caption">
+                <span>無限城 · OFFICIAL INFINITY CASTLE HD VIDEO ARCHIVE</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- HD Infinity Castle Fight Scenes Cinema Theater -->
+          <div class="fight-theater-section">
+            <div class="section-heading-row">
+              <div>
+                <div class="card-header-tag">
+                  <span class="jp-badge">激闘映像</span>
+                  <span>1080P HD OFFICIAL ANIME CLIPS · CRUNCHYROLL &amp; SONY PICTURES</span>
+                </div>
+                <h2 class="section-h2">Infinity Castle Fight Scenes Theater</h2>
+              </div>
+              <span class="theater-hd-tag" id="theater-active-badge">NOW FEATURED · TANJIRO &amp; GIYU VS AKAZA</span>
+            </div>
+
+            <!-- Main Widescreen 16:9 HD Fight Stage -->
+            <div class="theater-main-stage">
+              <div class="theater-screen-wrap" id="fight-cinema-screen">
+                <div class="hd-poster-stage theater-poster" id="fight-cinema-poster">
+                  <img
+                    id="theater-poster-img"
+                    src="https://i.ytimg.com/vi/HFAzgHHITVM/maxresdefault.jpg"
+                    alt="Tanjiro and Giyu vs Akaza Fight Scene"
+                    class="theater-poster-img"
+                  />
+                  <div class="hd-play-overlay">
+                    <button class="hd-play-btn large" id="btn-play-theater" title="Play HD Fight Scene">
+                      <span class="play-triangle">▶</span>
+                    </button>
+                    <span class="hd-badge-pill" id="theater-poster-pill">PLAY 1080P HD FIGHT SCENE</span>
+                  </div>
+                </div>
+              </div>
+              <div class="theater-now-bar">
+                <div class="theater-now-info">
+                  <span class="theater-kanji" id="theater-kanji">炭治郎・義勇 vs 猗窩座</span>
+                  <h3 class="theater-title" id="theater-title">Tanjiro and Giyu vs Akaza — Infinity Castle Battle</h3>
+                  <p class="theater-desc" id="theater-desc">
+                    Sun Breathing &amp; Water Breathing collide against Upper Moon Three Akaza’s Destructive Death: Compass Needle inside the shifting wooden halls.
+                  </p>
+                </div>
+                <a
+                  id="theater-yt-link"
+                  href="https://www.youtube.com/watch?v=HFAzgHHITVM"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="btn-secondary-glass"
+                >
+                  <span>Watch in 4K on YouTube ↗</span>
+                </a>
+              </div>
+            </div>
+
+            <!-- Selectable Fight Scene Playlist Cards -->
+            <div class="fight-playlist-grid" id="fight-playlist-grid"></div>
+          </div>
+
+          <!-- 3 Core Architectural Pillars -->
+          <div class="about-pillars-grid">
+            <div class="shoji-info-card">
+              <span class="pillar-jp">六軸建築</span>
+              <h3>Non-Euclidean 3D Castle</h3>
+              <p>
+                Over 120 procedurally textured Japanese wooden pavilions, upside-down ceiling pagodas,
+                sideways gravity chambers, and interlocking staircases rendered live in Three.js with UnrealBloom.
+              </p>
+            </div>
+            <div class="shoji-info-card">
+              <span class="pillar-jp">琵琶音響</span>
+              <h3>Live Biwa Sound Synthesis</h3>
+              <p>
+                Custom Web Audio synthesis recreates Nakime’s sharp wooden <em>bachi</em> strike, buzzing <em>sawari</em>
+                silk string twang, and cavernous timber echoes every time a real Shoji door opens or shifts.
+              </p>
+            </div>
+            <div class="shoji-info-card">
+              <span class="pillar-jp">最終決戦</span>
+              <h3>Hashiras vs Upper Moons</h3>
+              <p>
+                Explore all 10 iconic fighters staged face-to-face in the central Biwa Sanctuary — click any
+                real character portrait below to open their wooden Infinity Castle door and zoom right to them!
+              </p>
+            </div>
+          </div>
+
+          <!-- Official Character Gallery (All 10 Real Searched Anime Pictures!) -->
+          <div class="gallery-section">
+            <div class="section-heading-row">
+              <div>
+                <div class="card-header-tag">
+                  <span class="jp-badge">登場人物</span>
+                  <span>OFFICIAL CHARACTER ARCHIVE · CLICK ANY DOOR TO VISIT IN 3D</span>
+                </div>
+                <h2 class="section-h2">Demon Slayers, Hashiras &amp; Upper Moon Demons</h2>
+              </div>
+            </div>
+
+            <div class="character-gallery-grid" id="about-character-gallery"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===============================================================
+           PAGE 3: CONTACT (Dedicated Nakime's Biwa Sanctuary Dispatch Page)
+           =============================================================== -->
+      <section id="page-contact" class="site-page page-scroll-shell" data-site-page="contact" aria-label="Contact Us">
+        <div class="page-container contact-container">
+          <div class="contact-layout">
+            <!-- Left Column: Real Official Nakime & Akaza Portraits + Sanctuary Info -->
+            <div class="contact-visual-col">
+              <div class="card-header-tag">
+                <span class="jp-badge">弐・お問い合わせ</span>
+                <span>CONTACT · BIWA SANCTUARY DISPATCH</span>
+              </div>
+              <h1 class="page-h1">Summon the <span class="hero-title-gold">Infinity Castle</span></h1>
+              <p class="page-lead">
+                Want a custom 3D spatial website, anime-inspired interactive experience, or creative collaboration?
+                Send a message through Nakime’s Biwa Sanctuary — our Kasugai Crows reply swiftly across every dimension.
+              </p>
+
+              <!-- Real Searched Character Portrait Pair -->
+              <div class="contact-portrait-pair">
+                <div class="contact-shoji-portrait">
+                  <img src="./assets/characters/nakime.webp" alt="Nakime — Biwa Mistress" />
+                  <div class="cp-meta">
+                    <span class="cp-name">Nakime (鳴女)</span>
+                    <span class="cp-role">Gatekeeper · Upper Moon Four</span>
+                  </div>
+                </div>
+                <div class="contact-shoji-portrait">
+                  <img src="./assets/characters/akaza.webp" alt="Akaza — Upper Moon Three" />
+                  <div class="cp-meta">
+                    <span class="cp-name">Akaza (猗窩座)</span>
+                    <span class="cp-role">Compass Needle · Upper Moon Three</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="contact-info-list">
+                <div class="contact-info-item">
+                  <span class="ci-jp">座標</span>
+                  <div>
+                    <span class="ci-label">Sanctuary Realm</span>
+                    <span class="ci-val">Mugen-jō Central Atrium · Level 00 (Infinite Axis)</span>
+                  </div>
+                </div>
+                <div class="contact-info-item">
+                  <span class="ci-jp">通信</span>
+                  <div>
+                    <span class="ci-label">Direct Dispatch Email</span>
+                    <span class="ci-val">sanctuary@mugen-jo.studio</span>
+                  </div>
+                </div>
+                <div class="contact-info-item">
+                  <span class="ci-jp">応答</span>
+                  <div>
+                    <span class="ci-label">Kasugai Crow Response</span>
+                    <span class="ci-val">Available 24/7 · Instant Biwa Resonance</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Column: Interactive Wooden Shoji Contact Form -->
+            <div class="contact-form-card">
+              <div class="form-card-top">
+                <span class="jp-badge">鴉の伝令</span>
+                <span class="form-card-label">SEND A DIRECT MESSAGE</span>
+              </div>
+              <h2 class="card-title">Dispatch a Kasugai Crow</h2>
+
+              <form id="contact-form" class="castle-form">
+                <div class="form-group">
+                  <label for="contact-name">Your Name</label>
+                  <input id="contact-name" name="name" type="text" placeholder="e.g. Tanjiro Kamado" required />
+                </div>
+
+                <div class="form-group">
+                  <label for="contact-email">Email Address</label>
+                  <input id="contact-email" name="email" type="email" placeholder="you@corps.jp" required />
+                </div>
+
+                <div class="form-group">
+                  <label for="contact-topic">Realm / Inquiry Type</label>
+                  <select id="contact-topic" name="topic">
+                    <option value="3d-web">3D Interactive UI/UX Website Design</option>
+                    <option value="showdown">Custom Character &amp; World Experience</option>
+                    <option value="collab">Creative Studio Collaboration</option>
+                    <option value="general">General Message</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label for="contact-message">Your Message</label>
+                  <textarea
+                    id="contact-message"
+                    name="message"
+                    rows="4"
+                    placeholder="Tell us about the 3D world or website you want to summon..."
+                    required
+                  ></textarea>
+                </div>
+
+                <div class="form-actions">
+                  <button type="submit" class="btn-primary-gold full-width-btn">
+                    <span class="jp-glyph">琵琶</span>
+                    <span>Dispatch Message Through the Castle</span>
+                  </button>
+                </div>
+              </form>
+
+              <div id="contact-success" class="contact-success" aria-live="polite">
+                <span class="success-seal">済</span>
+                <h3>Message Dispatched via Nakime’s Biwa!</h3>
+                <p id="contact-success-detail">
+                  Your scroll has echoed through the Infinity Castle. We will respond shortly.
+                </p>
+                <div class="card-actions" style="justify-content: center; margin-top: 14px;">
+                  <button class="btn-secondary-glass" id="btn-send-another">Send Another Message</button>
+                  <button class="btn-primary-gold" data-page-target="home">Return Home →</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Interactive Resonance Toast Notification -->
+      <div id="resonance-toast" class="resonance-toast" role="status" aria-live="polite">
+        <span class="toast-seal">響</span>
+        <span id="toast-text">BIWA RESONANCE — Architecture Shifted</span>
+      </div>
+    </div>
+
+    <!-- Floating Exit Zen Mode Pill -->
+    <button id="btn-exit-zen" class="exit-zen-pill" aria-label="Show Interface">
+      <span>無限城 · Show Interface</span>
+    </button>
+
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
